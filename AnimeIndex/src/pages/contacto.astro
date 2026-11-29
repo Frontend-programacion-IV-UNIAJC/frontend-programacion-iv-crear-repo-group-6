@@ -1,0 +1,33 @@
+---
+import Layout from "../layauts/layaut.astro";
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Contacto — AnimeIndex"
+  descripcion="Envía sugerencias, reportes o comentarios sobre AnimeIndex."
+  activo="contacto"
+>
+  <section class="contenedor">
+    <p class="rotulo">Contacto</p>
+    <h1>Escríbenos</h1>
+    <p class="entrada">Comparte sugerencias sobre el catálogo o reporta algún inconveniente.</p>
+    <div class="pendiente"></div>
+  </section>
+</Layout>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .pendiente {
+    margin-top: var(--esp-5);
+    padding: var(--esp-6) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto-tenue);
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import Layout from "../layauts/layaut.astro";
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Catálogo — AnimeIndex"
+  descripcion="Explora y filtra títulos de anime con información clara y rápida."
+  activo="catalogo"
+>
+  <section class="contenedor">
+    <p class="rotulo">Catálogo</p>
+    <h1>Explora el índice de anime</h1>
+    <p class="entrada">Filtra por categoría, formato o estado para encontrar qué ver.</p>
+    <div class="pendiente"></div>
+  </section>
+</Layout>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .pendiente {
+    margin-top: var(--esp-5);
+    padding: var(--esp-6) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto-tenue);
+    text-align: center;
+  }
+</style>

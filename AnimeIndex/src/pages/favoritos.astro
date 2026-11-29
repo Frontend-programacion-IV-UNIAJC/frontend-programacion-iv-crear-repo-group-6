@@ -1,0 +1,33 @@
+---
+import Layout from "../layauts/layaut.astro";
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Favoritos — AnimeIndex"
+  descripcion="Tu lista personal de títulos guardados en AnimeIndex."
+  activo="favoritos"
+>
+  <section class="contenedor">
+    <p class="rotulo">Favoritos</p>
+    <h1>Tus títulos guardados</h1>
+    <p class="entrada">Revisa los animes que marcaste para ver o consultar después.</p>
+    <div class="pendiente">.</div>
+  </section>
+</Layout>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .pendiente {
+    margin-top: var(--esp-5);
+    padding: var(--esp-6) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto-tenue);
+    text-align: center;
+  }
+</style>

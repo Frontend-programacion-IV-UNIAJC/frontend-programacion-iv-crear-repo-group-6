@@ -1,19 +1,43 @@
 ---
-import Layout from "../layauts/layaut.astro";
-const base = import.meta.env.BASE_URL;
+import Layout from "../layouts/layout.astro";
+import Filtros from "../components/catalogo/filtros.astro";
+import BarraDeBusqueda from "../components/catalogo/BarraDeBusqueda.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import Paginacion from "../components/catalogo/paginacion.astro";
+import { obtenerAnimes } from "../services/api.js";
+
+const datosApi = await obtenerAnimes();
+const animes = datosApi.animes ?? [];
+const formatos = ["TV", "Película", "OVA"];
+const estados = ["Finalizado", "En emisión"];
 ---
 
 <Layout
   titulo="Catálogo — AnimeIndex"
-  descripcion="Explora y filtra títulos de anime con información clara y rápida."
+  descripcion="Explora series y películas de anime con filtros rápidos y datos claros."
   activo="catalogo"
+  ancho="ancho"
 >
-  <section class="contenedor">
+  <div class="contenedor">
     <p class="rotulo">Catálogo</p>
     <h1>Explora el índice de anime</h1>
-    <p class="entrada">Filtra por categoría, formato o estado para encontrar qué ver.</p>
-    <div class="pendiente"></div>
-  </section>
+    <p class="entrada">
+      Busca por título o filtra por formato y estado para encontrar qué anime ver hoy.
+    </p>
+
+    <div class="catalogo">
+      <Filtros formatos={formatos} estados={estados} />
+
+      <div class="catalogo_resultados">
+        <BarraDeBusqueda />
+        <p class="catalogo_conteo" role="status">
+          <strong>{animes.length}</strong> títulos disponibles
+        </p>
+        <CardGrid animes={animes} />
+        <Paginacion actual={1} total={3} />
+      </div>
+    </div>
+  </div>
 </Layout>
 
 <style>
@@ -22,12 +46,33 @@ const base = import.meta.env.BASE_URL;
     color: var(--color-texto-suave);
   }
 
-  .pendiente {
+  /* Celular: filtros arriba y resultados debajo (una sola columna) */
+  .catalogo {
+    display: grid;
+    gap: var(--esp-4);
     margin-top: var(--esp-5);
-    padding: var(--esp-6) var(--esp-4);
-    border: 2px dashed var(--color-borde-fuerte);
-    border-radius: var(--radio-m);
-    color: var(--color-texto-tenue);
-    text-align: center;
+  }
+
+  /* Escritorio: barra lateral de 240 px y el resto para las tarjetas */
+  @media (min-width: 900px) {
+    .catalogo {
+      grid-template-columns: 240px 1fr;
+      gap: var(--esp-5);
+      align-items: start;
+    }
+  }
+
+  .catalogo_resultados {
+    min-width: 0; /* un hijo de Grid no se encoge por debajo de su contenido sin esto */
+  }
+
+  .catalogo_conteo {
+    margin: var(--esp-3) 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  .catalogo_conteo strong {
+    color: var(--color-texto);
   }
 </style>

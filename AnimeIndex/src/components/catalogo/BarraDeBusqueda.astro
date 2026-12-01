@@ -1,0 +1,60 @@
+---
+// BarraDeBusqueda.astro
+// Hoy solo se ve; empieza a buscar cuando conectemos JavaScript.
+
+const { placeholder = "Buscar anime..." } = Astro.props;
+---
+
+<form class="busqueda" role="search" onsubmit="return false;">
+  <label class="solo-lectores" for="buscar">Buscar anime</label>
+  <svg
+    class="busqueda_icono"
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </svg>
+  <input
+    class="busqueda_campo"
+    id="buscar"
+    type="search"
+    placeholder={placeholder}
+  />
+</form>
+
+<style>
+  .busqueda {
+    position: relative;
+  }
+
+  .busqueda_icono {
+    position: absolute;
+    left: var(--esp-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-texto-tenue);
+    pointer-events: none;
+  }
+
+  .busqueda_campo {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--esp-3) 0 calc(var(--esp-3) + 28px);
+    font: inherit;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-s);
+  }
+
+  .busqueda_campo::placeholder {
+    color: var(--color-texto-tenue);
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+// CardGrid.astro
+// Rejilla de tarjetas de anime
+import Card from "./Card.astro";
+
+const { animes = [] } = Astro.props;
+---
+
+<ul class="rejilla">
+  {animes.map((anime: any) => (
+    <li>
+      <Card anime={anime} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

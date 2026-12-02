@@ -2,9 +2,37 @@
 import Layout from "../layouts/layout.astro";
 import Boton from "../components/ui/Boton.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
+import { obtenerAnimes } from "../services/api.js";
 import { animesPrueba } from "../data/datos-de-prueba.js";
 
+// Tipo del anime (igual que en catalogo.astro y detalle/[id].astro)
+type Anime = {
+  id: string | number;
+  titulo: string;
+  formato: string;
+  estado: string;
+  episodios: number;
+  puntuacion: number | null;
+  genero: string;
+  sinopsis: string;
+  imagen: string;
+};
+
 const base = import.meta.env.BASE_URL;
+
+// ---- 3 destacados con datos reales (slice(0, 3)) ----
+// Si Kitsu falla, caemos a los datos de prueba para que la portada igual muestre tarjetas.
+let destacados: Anime[] = [];
+try {
+  const datosApi = await obtenerAnimes();
+  destacados = (datosApi.animes ?? []).slice(0, 3) as Anime[];
+} catch (error) {
+  console.warn(
+    "[Kitsu] Portada: API falló, usando datos de prueba para destacados.",
+    error instanceof Error ? error.message : String(error)
+  );
+  destacados = (animesPrueba as Anime[]).slice(0, 3);
+}
 ---
 
 <Layout
@@ -30,7 +58,7 @@ const base = import.meta.env.BASE_URL;
           </Boton>
         </div>
         <ul class="portada_datos">
-          <li><strong>Jikan v4</strong> fuente de datos</li>
+          <li><strong>Kitsu API</strong> fuente de datos</li>
           <li><strong>TV / Películas</strong> formatos clave</li>
           <li><strong>Favoritos</strong> lista rápida</li>
         </ul>
@@ -47,8 +75,7 @@ const base = import.meta.env.BASE_URL;
     </div>
   </section>
 
-  <!-- Destacadas -->
-  <!-- Las tarjetas llegan en la clase 5 con Card y CardGrid. -->
+  <!-- Destacados con datos reales -->
   <section class="contenedor seccion">
     <div class="seccion_encabezado">
       <div>
@@ -57,7 +84,7 @@ const base = import.meta.env.BASE_URL;
       </div>
       <Boton href={`${base}catalogo`} variante="fantasma">Ver todo el catálogo</Boton>
     </div>
-    <CardGrid animes={animesPrueba.slice(0, 3)} />
+    <CardGrid animes={destacados} />
   </section>
 
   <!-- Cómo funciona -->
@@ -140,7 +167,7 @@ const base = import.meta.env.BASE_URL;
   .portada_datos strong {
     display: block;
     font-family: var(--fuente);
-    font-size: var(--texto-1);
+    font-size: var(--texto-l);
     color: var(--color-texto);
     line-height: 1.2;
   }
@@ -148,7 +175,7 @@ const base = import.meta.env.BASE_URL;
   .portada_medio img {
     width: 100%;
     height: auto;
-    border-radius: var(--radio-1);
+    border-radius: var(--radio-l);
     box-shadow: var(--sombra-3);
   }
 
@@ -167,15 +194,6 @@ const base = import.meta.env.BASE_URL;
   }
 
   .seccion_encabezado h2 {
-    margin: 0;
-  }
-
-  .pendiente {
-    padding: var(--esp-5);
-    border: 2px dashed var(--color-borde-fuerte);
-    border-radius: var(--radio-m);
-    color: var(--color-texto-tenue);
-    text-align: center;
     margin: 0;
   }
 

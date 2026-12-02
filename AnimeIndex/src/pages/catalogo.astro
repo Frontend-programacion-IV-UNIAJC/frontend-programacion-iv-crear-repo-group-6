@@ -4,12 +4,44 @@ import Filtros from "../components/catalogo/filtros.astro";
 import BarraDeBusqueda from "../components/catalogo/BarraDeBusqueda.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
 import Paginacion from "../components/catalogo/paginacion.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
 import { obtenerAnimes } from "../services/api.js";
+import { animesPrueba } from "../data/datos-de-prueba.js";
 
-const datosApi = await obtenerAnimes();
-const animes = datosApi.animes ?? [];
-const formatos = ["TV", "Película", "OVA"];
-const estados = ["Finalizado", "En emisión"];
+// Tipo del anime adaptado (sale de adaptarAnime en api.js).
+// Lo declaramos acá para que TS sepa qué forma tienen los datos y no se queje.
+type Anime = {
+  id: string | number;
+  titulo: string;
+  formato: string;
+  estado: string;
+  episodios: number;
+  puntuacion: number | null;
+  genero: string;
+  sinopsis: string;
+  imagen: string;
+};
+
+// ---- Consulta a Kitsu con fallback a datos de prueba ----
+let animes: Anime[] = [];
+let usandoFallback = false;
+let mensajeError = "";
+
+try {
+  const datosApi = await obtenerAnimes();
+  animes = (datosApi.animes ?? []) as Anime[];
+} catch (error) {
+  usandoFallback = true;
+  mensajeError = error instanceof Error ? error.message : String(error);
+  console.warn("[Kitsu] No se pudo consultar la API. Usando datos de prueba.", mensajeError);
+  animes = animesPrueba as Anime[];
+}
+
+// ---- Filtros calculados desde los datos reales (new Set) ----
+// new Set() saca los valores únicos; .filter(Boolean) saca los vacíos.
+const formatos = [...new Set(animes.map((a) => a.formato).filter(Boolean))];
+const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
 ---
 
 <Layout
@@ -24,6 +56,12 @@ const estados = ["Finalizado", "En emisión"];
     <p class="entrada">
       Busca por título o filtra por formato y estado para encontrar qué anime ver hoy.
     </p>
+
+    {usandoFallback && (
+      <p class="aviso" role="status">
+        Mostrando datos de prueba. La API de Kitsu no respondió ({mensajeError}). Esperá unos segundos y recargá.
+      </p>
+    )}
 
     <div class="catalogo">
       <Filtros formatos={formatos} estados={estados} />
@@ -40,10 +78,119 @@ const estados = ["Finalizado", "En emisión"];
   </div>
 </Layout>
 
+<script>
+  // Todo lo que esta dentro de <script> corre en el NAVEGADOR, cuando el visitante usa la pagina.
+  // Lo de arriba (entre las rayas ---) ya corrio en el build y no existe en el navegador.
+
+  // 1. Buscar en la pagina los elementos que vamos a usar
+  const campo = document.querySelector("#buscar");
+  const items = [...document.querySelectorAll(".rejilla > li")];
+  const gruposFiltro = [...document.querySelectorAll(".filtros_grupo")];
+  const conteoEl = document.querySelector("[data-conteo]");
+
+  // 2. El estado: lo que eligio el visitante. Todo lo que se ve sale de aqui.
+  const estadoCatalogo = {
+    texto: "",
+    formato: "todos",
+    estado: "todos",
+    pagina: 1,
+  };
+
+  // 3. Minusculas y sin tildes, igual que data-buscar en CardGrid
+  function normalizar(texto = "") {
+    return String(texto)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  // 4. ¿Este anime cumple con TODO lo que eligio el visitante?
+  function cumple(item: any) {
+    const { buscar = "", formato = "", estado = "" } = item.dataset;
+    const porTexto = buscar.includes(estadoCatalogo.texto);
+    const porFormato =
+      estadoCatalogo.formato === "todos" || formato === estadoCatalogo.formato;
+    const porEstado =
+      estadoCatalogo.estado === "todos" || estado === estadoCatalogo.estado;
+    return porTexto && porFormato && porEstado;
+  }
+
+  // 5. Dibujar: dejar visible solo lo que cumple con el estado (primera version: sin paginar)
+  function mostrar() {
+    let visibles = 0;
+    items.forEach((item) => {
+      const coincide = cumple(item);
+      (item as HTMLElement).hidden = !coincide;
+      if (coincide) visibles += 1;
+    });
+
+    if (conteoEl) {
+      conteoEl.textContent = String(visibles);
+    }
+  }
+
+  // 6. Escuchar al visitante: cada evento cambia el estado y vuelve a dibujar
+  campo?.addEventListener("input", () => {
+    estadoCatalogo.texto = normalizar((campo as HTMLInputElement).value);
+    estadoCatalogo.pagina = 1; // un filtro nuevo siempre empieza en la pagina 1
+    mostrar();
+  });
+
+  gruposFiltro.forEach((grupo, indice) => {
+    const botones = [...grupo.querySelectorAll(".filtro")];
+    botones.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        botones.forEach((b) => b.setAttribute("aria-pressed", "false"));
+        btn.setAttribute("aria-pressed", "true");
+
+        const valor = normalizar(btn.textContent) || "todos";
+        if (indice === 0) estadoCatalogo.formato = valor;
+        if (indice === 1) estadoCatalogo.estado = valor;
+
+        estadoCatalogo.pagina = 1;
+        mostrar();
+      });
+    });
+  });
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
+
+botonesFiltro.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    // grupo solo puede ser "formato" o "estado": las dos llaves del estado que filtran
+    const grupo = boton.dataset.grupo as "formato" | "estado" | undefined;
+    if (!grupo) return;
+
+    const valor = normalizar(boton.dataset.valor ?? boton.textContent ?? "todos") || "todos";
+    estadoCatalogo[grupo] = valor;
+    estadoCatalogo.pagina = 1;
+
+    // Solo un botón presionado por grupo
+    document.querySelectorAll<HTMLButtonElement>(`.filtro[data-grupo="${grupo}"]`).forEach((b) => {
+      b.setAttribute("aria-pressed", String(b === boton));
+    });
+
+    mostrar();
+  });
+});
+
+  mostrar();
+</script>
+
 <style>
   .entrada {
     max-width: var(--ancho-lectura);
     color: var(--color-texto-suave);
+  }
+
+  .aviso {
+    margin-top: var(--esp-3);
+    padding: var(--esp-2) var(--esp-3);
+    background: var(--color-error-suave);
+    border: 1px solid var(--color-marca-borde);
+    border-radius: var(--radio-s);
+    color: var(--color-marca);
+    font-size: var(--texto-s);
   }
 
   /* Celular: filtros arriba y resultados debajo (una sola columna) */
@@ -63,7 +210,7 @@ const estados = ["Finalizado", "En emisión"];
   }
 
   .catalogo_resultados {
-    min-width: 0; /* un hijo de Grid no se encoge por debajo de su contenido sin esto */
+    min-width: 0;
   }
 
   .catalogo_conteo {

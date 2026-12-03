@@ -1,0 +1,83 @@
+---
+// Paginacion.astro
+// Navegación entre páginas. Los botones llevan data-pagina (números) o data-ir (anterior/siguiente)
+// para que el script del catálogo sepa qué hacer al hacer clic.
+const { actual = 1, total = 3 } = Astro.props;
+const paginas = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+<nav class="paginacion" aria-label="Páginas del catálogo">
+  <button class="paginacion_boton" type="button" data-ir="anterior" disabled={actual === 1}>Anterior</button>
+  <ol class="paginacion_lista">
+    {paginas.map((n) => (
+      <li>
+        <button
+          class="paginacion_boton paginacion_numero"
+          type="button"
+          data-pagina={n}
+          aria-current={n === actual ? "page" : undefined}
+          aria-label={`Página ${n}`}
+        >
+          {n}
+        </button>
+      </li>
+    ))}
+  </ol>
+  <button class="paginacion_boton" type="button" data-ir="siguiente" disabled={actual === total}>Siguiente</button>
+</nav>
+
+<style>
+  .paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--esp-2);
+    margin-top: var(--esp-6);
+  }
+
+  .paginacion_lista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+    gap: var(--esp-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .paginacion_boton {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 var(--esp-3);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-s);
+    cursor: pointer;
+  }
+
+  .paginacion_numero {
+    padding: 0;
+  }
+
+  .paginacion_boton:hover:not(:disabled) {
+    border-color: var(--color-marca);
+    color: var(--color-marca);
+  }
+
+  .paginacion_boton[aria-current="page"] {
+    background: var(--color-marca);
+    border-color: var(--color-marca);
+    color: #ffffff;
+  }
+
+  .paginacion_boton:disabled {
+    color: var(--color-texto-tenue);
+    background: var(--color-lienzo);
+    cursor: not-allowed;
+  }
+</style>

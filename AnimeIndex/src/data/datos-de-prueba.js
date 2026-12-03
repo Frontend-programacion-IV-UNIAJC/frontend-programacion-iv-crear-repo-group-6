@@ -1,0 +1,81 @@
+// src/data/animes.js
+export const animesPrueba = [
+  {
+    id: 1,
+    titulo: "Frieren: Más allá del final del viaje",
+    formato: "TV",
+    estado: "Finalizado",
+    episodios: 28,
+    puntuacion: 9.3,
+    genero: "Aventura",
+    sinopsis:
+      "Tras derrotar al Rey Demonio, la maga élfica Frieren emprende un viaje pausado para comprender los lazos humanos y el valor del tiempo.",
+    imagen: "https://cdn.myanimelist.net/images/anime/1015/138006.jpg",
+    destacado: true,
+  },
+  {
+    id: 2,
+    titulo: "Dungeon Meshi (Tragones y Mazmorras)",
+    formato: "TV",
+    estado: "Finalizado",
+    episodios: 24,
+    puntuacion: 8.6,
+    genero: "Fantasía",
+    sinopsis:
+      "Laios y su grupo descienden a una mazmorra para rescatar a su hermana preparando platillos con los monstruos que encuentran en el camino.",
+    imagen: "https://cdn.myanimelist.net/images/anime/1789/140070.jpg",
+    destacado: true,
+  },
+  {
+    id: 3,
+    titulo: "Your Name (Kimi no Na wa.)",
+    formato: "Película",
+    estado: "Finalizado",
+    episodios: 1,
+    puntuacion: 8.8,
+    genero: "Drama",
+    sinopsis:
+      "Dos jóvenes que no se conocen comienzan a intercambiar cuerpos de forma repentina, conectando sus vidas a través de la distancia y el tiempo.",
+    imagen: "https://cdn.myanimelist.net/images/anime/5/87048.jpg",
+    destacado: true,
+  },
+  {
+    id: 4,
+    titulo: "Bocchi the Rock!",
+    formato: "TV",
+    estado: "Finalizado",
+    episodios: 12,
+    puntuacion: 8.7,
+    genero: "Música",
+    sinopsis:
+      "Hitori Goto, una chica extremadamente tímida con talento para la guitarra, se une a una banda y enfrenta sus miedos sobre el escenario.",
+    imagen: "https://cdn.myanimelist.net/images/anime/1448/127956.jpg",
+    destacado: false,
+  },
+  {
+    id: 5,
+    titulo: "Cyberpunk: Edgerunners",
+    formato: "TV",
+    estado: "Finalizado",
+    episodios: 10,
+    puntuacion: 8.6,
+    genero: "Ciencia ficción",
+    sinopsis:
+      "En una metrópolis obsesionada con la tecnología y las modificaciones corporales, un joven callejero se convierte en mercenario.",
+    imagen: "https://cdn.myanimelist.net/images/anime/1818/126435.jpg",
+    destacado: false,
+  },
+  {
+    id: 6,
+    titulo: "El viaje de Chihiro",
+    formato: "Película",
+    estado: "Finalizado",
+    episodios: 1,
+    puntuacion: 8.8,
+    genero: "Fantasía",
+    sinopsis:
+      "Una niña queda atrapada en un mundo misterioso gobernado por espíritus y debe trabajar en una casa de baños para liberar a sus padres.",
+    imagen: "https://cdn.myanimelist.net/images/anime/6/79597.jpg",
+    destacado: false,
+  },
+];

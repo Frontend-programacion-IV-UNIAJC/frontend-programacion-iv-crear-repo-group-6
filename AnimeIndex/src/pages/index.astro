@@ -1,0 +1,244 @@
+---
+import Layout from "../layouts/layout.astro";
+import Boton from "../components/ui/Boton.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import { obtenerAnimes } from "../services/api.js";
+import { animesPrueba } from "../data/datos-de-prueba.js";
+
+// Tipo del anime (igual que en catalogo.astro y detalle/[id].astro)
+type Anime = {
+  id: string | number;
+  titulo: string;
+  formato: string;
+  estado: string;
+  episodios: number;
+  puntuacion: number | null;
+  genero: string;
+  sinopsis: string;
+  imagen: string;
+};
+
+const base = import.meta.env.BASE_URL;
+
+// ---- 3 destacados con datos reales (slice(0, 3)) ----
+// Si Kitsu falla, caemos a los datos de prueba para que la portada igual muestre tarjetas.
+let destacados: Anime[] = [];
+try {
+  const datosApi = await obtenerAnimes();
+  destacados = (datosApi.animes ?? []).slice(0, 3) as Anime[];
+} catch (error) {
+  console.warn(
+    "[Kitsu] Portada: API falló, usando datos de prueba para destacados.",
+    error instanceof Error ? error.message : String(error)
+  );
+  destacados = (animesPrueba as Anime[]).slice(0, 3);
+}
+---
+
+<Layout
+  titulo="AnimeIndex — Tu portal a otro mundo"
+  descripcion="Índice y catálogo de series y películas de anime con información clara, filtros rápidos y lista de favoritos."
+  activo="inicio"
+  ancho="ancho"
+>
+  <!-- Portada -->
+  <section class="portada">
+    <div class="contenedor portada_interior">
+      <div class="portada_texto">
+        <p class="rotulo">AnimeIndex · Catálogo de anime</p>
+        <h1>Encuentra qué anime ver hoy sin perderte entre listas interminables</h1>
+        <p class="portada_entrada">
+          Consulta series y películas con datos claros, sinopsis directas y acceso rápido a tus
+          títulos guardados para decidir en segundos.
+        </p>
+        <div class="portada_acciones">
+          <Boton href={`${base}catalogo`} tamano="grande">Explorar catálogo</Boton>
+          <Boton href={`${base}favoritos`} variante="secundario" tamano="grande">
+            Ver favoritos
+          </Boton>
+        </div>
+        <ul class="portada_datos">
+          <li><strong>Kitsu API</strong> fuente de datos</li>
+          <li><strong>TV / Películas</strong> formatos clave</li>
+          <li><strong>Favoritos</strong> lista rápida</li>
+        </ul>
+      </div>
+      <div class="portada_medio">
+        <img
+          src={`${base}img/portada.svg`}
+          alt="Ilustración de portada para el catálogo AnimeIndex"
+          width="640"
+          height="480"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Destacados con datos reales -->
+  <section class="contenedor seccion">
+    <div class="seccion_encabezado">
+      <div>
+        <p class="rotulo">Destacados</p>
+        <h2>Títulos recomendados para empezar</h2>
+      </div>
+      <Boton href={`${base}catalogo`} variante="fantasma">Ver todo el catálogo</Boton>
+    </div>
+    <CardGrid animes={destacados} />
+  </section>
+
+  <!-- Cómo funciona -->
+  <section class="contenedor seccion">
+    <p class="rotulo">Cómo funciona</p>
+    <h2>Tres pasos para armar tu lista</h2>
+    <ol class="pasos">
+      <li class="paso">
+        <span class="paso_numero">1</span>
+        <h3>Busca y filtra</h3>
+        <p>Explora el índice por título, categoría o estado para encontrar opciones.</p>
+      </li>
+      <li class="paso">
+        <span class="paso_numero">2</span>
+        <h3>Revisa la ficha</h3>
+        <p>Consulta portada, sinopsis y datos esenciales en una vista limpia.</p>
+      </li>
+      <li class="paso">
+        <span class="paso_numero">3</span>
+        <h3>Guarda en favoritos</h3>
+        <p>Conserva los animes que te interesan para verlos después sin buscar de nuevo.</p>
+      </li>
+    </ol>
+  </section>
+</Layout>
+
+<style>
+  /* Portada */
+  .portada {
+    background: linear-gradient(180deg, var(--color-marca-suave) 0%, var(--color-lienzo) 100%);
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .portada_interior {
+    display: grid;
+    gap: var(--esp-5);
+    padding-top: var(--esp-6);
+    padding-bottom: var(--esp-6);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .portada_interior {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: var(--esp-6);
+      padding-top: var(--esp-7);
+      padding-bottom: var(--esp-7);
+    }
+  }
+
+  .portada_texto h1 {
+    max-width: 22ch;
+  }
+
+  .portada_entrada {
+    font-size: var(--texto-m);
+    color: var(--color-texto-suave);
+    max-width: 46ch;
+  }
+
+  .portada_acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-bottom: var(--esp-5);
+  }
+
+  .portada_datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: var(--esp-3) 0 0;
+    border-top: 1px solid var(--color-marca-borde);
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  .portada_datos strong {
+    display: block;
+    font-family: var(--fuente);
+    font-size: var(--texto-l);
+    color: var(--color-texto);
+    line-height: 1.2;
+  }
+
+  .portada_medio img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radio-l);
+    box-shadow: var(--sombra-3);
+  }
+
+  /* Secciones */
+  .seccion {
+    padding-top: var(--esp-6);
+  }
+
+  .seccion_encabezado {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-4);
+  }
+
+  .seccion_encabezado h2 {
+    margin: 0;
+  }
+
+  /* Pasos */
+  .pasos {
+    display: grid;
+    gap: var(--esp-4);
+    list-style: none;
+    margin: var(--esp-4) 0 0;
+    padding: 0;
+  }
+
+  @media (min-width: 768px) {
+    .pasos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .paso {
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+    padding: var(--esp-4);
+  }
+
+  .paso_numero {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radio-pildora);
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+    font-family: var(--fuente);
+    font-weight: 600;
+    margin-bottom: var(--esp-3);
+  }
+
+  .paso h3 {
+    margin-bottom: var(--esp-1);
+  }
+
+  .paso p {
+    margin: 0;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-s);
+  }
+</style>

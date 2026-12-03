@@ -1,0 +1,150 @@
+---
+import Layout from "../layouts/layout.astro";
+import Boton from "../components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Acerca de — AnimeIndex"
+  descripcion="Problema que resuelve AnimeIndex, audiencia, decisiones de diseño y fuente de datos."
+  activo="acerca"
+  ancho="ancho"
+>
+  <section class="contenedor acerca">
+    <div class="acerca_principal">
+      <p class="rotulo">Acerca de</p>
+      <h1>Qué es AnimeIndex y cómo está pensado</h1>
+      <p class="entrada">
+        AnimeIndex es un catálogo web diseñado para consultar información de anime de forma
+        directa, clara y sin distracciones innecesarias.
+      </p>
+
+      <h2>El problema</h2>
+      <p>
+        Al buscar qué ver, muchos sitios saturan la pantalla con anuncios, bloques repetitivos o
+        demasiados datos mezclados antes de mostrar lo esencial: qué trata la serie, su estado y
+        si vale la pena guardarla.
+      </p>
+
+      <h2>Para quién es</h2>
+      <p>
+        Está pensado para personas que ven anime con regularidad o de forma ocasional y quieren
+        explorar títulos rápidos, revisar fichas limpias y mantener una lista de favoritos a mano.
+      </p>
+
+      <h2>Decisiones de diseño</h2>
+      <p>
+        El mockup prioriza jerarquía tipográfica, cuadrículas limpias de tarjetas en catálogo y una
+        vista de detalle dividida en dos columnas en escritorio para separar la portada visual de la
+        información y las acciones. En móvil, todos los bloques se apilan de forma natural y
+        conservan áreas táctiles cómodas.
+      </p>
+
+      <h2>Créditos y datos</h2>
+      <p>
+        Los datos de catálogo provienen de una API pública de anime Kitsu API como parte del proyecto académico de
+        Programación IV Frontend y Experiencia de Usuario.
+      </p>
+    </div>
+
+    <aside class="ficha_lateral" aria-label="Resumen del proyecto">
+      <h2>Ficha del proyecto</h2>
+      <dl class="ficha_lista">
+        <div>
+          <dt>Proyecto</dt>
+          <dd>AnimeIndex</dd>
+        </div>
+        <div>
+          <dt>Asignatura</dt>
+          <dd>Programación IV Frontend</dd>
+        </div>
+        <div>
+          <dt>API de datos</dt>
+          <dd>API pública de anime Kitsu API v4</dd>
+        </div>
+        <div>
+          <dt>Estado del catálogo</dt>
+          <dd>Layout base y rutas listos</dd>
+        </div>
+      </dl>
+      <div class="ficha_acciones">
+        <Boton href={`${base}catalogo`}>Ir al catálogo</Boton>
+      </div>
+    </aside>
+  </section>
+</Layout>
+
+<style>
+  .acerca {
+    display: grid;
+    gap: var(--esp-6);
+    padding-bottom: var(--esp-7);
+  }
+
+  @media (min-width: 900px) {
+    .acerca {
+      grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+      align-items: start;
+      gap: var(--esp-7);
+    }
+  }
+
+  .acerca_principal h2 {
+    margin-top: var(--esp-5);
+    margin-bottom: var(--esp-2);
+  }
+
+  .acerca_principal p {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .entrada {
+    font-size: var(--texto-m);
+  }
+
+  .ficha_lateral {
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+    padding: var(--esp-5);
+  }
+
+  @media (min-width: 900px) {
+    .ficha_lateral {
+      position: sticky;
+      top: var(--esp-5);
+    }
+  }
+
+  .ficha_lateral h2 {
+    margin-top: 0;
+    margin-bottom: var(--esp-4);
+    font-size: var(--texto-m);
+  }
+
+  .ficha_lista {
+    margin: 0;
+    display: grid;
+    gap: var(--esp-3);
+  }
+
+  .ficha_lista dt {
+    font-size: var(--texto-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-texto-tenue);
+  }
+
+  .ficha_lista dd {
+    margin: var(--esp-1) 0 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto);
+    font-weight: 500;
+  }
+
+  .ficha_acciones {
+    margin-top: var(--esp-5);
+  }
+</style>

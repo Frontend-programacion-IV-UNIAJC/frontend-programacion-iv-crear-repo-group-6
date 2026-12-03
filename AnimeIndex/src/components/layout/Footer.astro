@@ -1,0 +1,118 @@
+---
+// Footer.astro
+// Creditos y enlaces secundarios. El credito a la API no es opcional.
+const base = import.meta.env.BASE_URL;
+const anio = new Date().getFullYear();
+---
+
+<footer class="pie">
+  <div class="contenedor pie_interior">
+    <div class="pie_bloque">
+      <p class="pie_marca">AnimeIndex</p>
+      <p class="pie_texto">
+        Catálogo de series y películas de anime con información clara para decidir qué ver.
+      </p>
+    </div>
+
+    <nav class="pie_bloque" aria-label="Enlaces del pie">
+      <p class="pie_titulo">Secciones</p>
+      <ul class="pie_lista">
+        <li><a href={`${base}catalogo`}>Catálogo</a></li>
+        <li><a href={`${base}favoritos`}>Favoritos</a></li>
+        <li><a href={`${base}contacto`}>Contacto</a></li>
+        <li><a href={`${base}acerca-de`}>Acerca de</a></li>
+      </ul>
+    </nav>
+
+    <div class="pie_bloque">
+      <p class="pie_titulo">Datos</p>
+      <p class="pie_texto">
+      Los datos de anime provienen de <a href="https://docs.api.jikan.moe/" target="_blank" rel="noopener">Jikan API</a>, una API pública y gratuita basada en MyAnimeList.
+      </p>
+    </div>
+  </div>
+
+  <div class="contenedor pie_legal">
+    <p>
+      Proyecto académico de Programación IV Frontend y Experiencia de Usuario {anio}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    margin-top: var(--esp-7);
+    background: var(--color-fondo);
+    border-top: 1px solid var(--color-borde);
+  }
+
+  .pie_interior {
+    display: grid;
+    gap: var(--esp-5);
+    padding-top: var(--esp-6);
+    padding-bottom: var(--esp-5);
+  }
+
+  @media (min-width: 768px) {
+    .pie_interior {
+      grid-template-columns: 1.6fr 1fr 1.2fr;
+      gap: var(--esp-6);
+    }
+  }
+
+  .pie_marca {
+    font-family: var(--fuente);
+    font-size: var(--texto-m);
+    font-weight: 600;
+    color: var(--color-marca);
+    margin: 0 0 var(--esp-2);
+  }
+
+  .pie_titulo {
+    font-size: var(--texto-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-texto-tenue);
+    margin: 0 0 var(--esp-2);
+  }
+
+  .pie_texto {
+    margin: 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+    max-width: 42ch;
+  }
+
+  .pie_lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-1);
+    font-size: var(--texto-s);
+  }
+
+  .pie_lista a {
+    color: var(--color-texto-suave);
+    text-decoration: none;
+  }
+
+  .pie_lista a:hover {
+    color: var(--color-marca);
+    text-decoration: underline;
+  }
+
+  .pie_legal {
+    border-top: 1px solid var(--color-borde);
+    padding-top: var(--esp-3);
+    padding-bottom: var(--esp-4);
+  }
+
+  .pie_legal p {
+    margin: 0;
+    font-size: var(--texto-xs);
+    color: var(--color-texto-tenue);
+  }
+</style>

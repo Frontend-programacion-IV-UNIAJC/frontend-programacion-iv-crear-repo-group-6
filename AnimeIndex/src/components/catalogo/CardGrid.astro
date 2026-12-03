@@ -1,0 +1,57 @@
+---
+// CardGrid.astro
+// Rejilla de tarjetas de anime
+// mostrar: cuántas se ven al cargar (las demás quedan con hidden para filtrar/paginar con JS)
+import Card from "./Card.astro";
+
+interface Props {
+  animes?: any[];
+  mostrar?: number;
+}
+
+const { animes = [], mostrar } = Astro.props;
+const limiteVisible = typeof mostrar === "number" ? mostrar : animes.length;
+
+// Texto en minúsculas y sin tildes: así "Naruto", "naruto" y "NARUTO" se encuentran igual.
+const normalizar = (texto = "") =>
+  String(texto)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+---
+
+<ul class="rejilla">
+  {animes.map((anime, i) => (
+    <li
+      hidden={i >= limiteVisible}
+      data-id={anime.id}
+      data-formato={normalizar(anime.formato)}
+      data-estado={normalizar(anime.estado)}
+      data-buscar={normalizar(
+        [anime.titulo, anime.formato, anime.estado, anime.genero].join(" ")
+      )}
+    >
+      <Card anime={anime} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .rejilla {
+    display: grid;
+    /* auto-fill conserva el ancho de columna si queda un solo resultado visible */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rejilla li {
+    min-width: 0;
+  }
+
+  .rejilla li[hidden] {
+    display: none;
+  }
+</style>

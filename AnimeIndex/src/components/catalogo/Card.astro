@@ -1,0 +1,205 @@
+---
+// Card.astro
+// Resumen de un anime recibido por props (no hace fetch)
+import Etiqueta from "../ui/Etiqueta.astro";
+
+const { anime } = Astro.props;
+const { id, titulo, formato, estado, puntuacion, genero, imagen } = anime;
+const base = import.meta.env.BASE_URL;
+
+// Si la imagen empieza con http/https se usa tal cual; si es local, se le antepone base
+const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`;
+---
+
+<article class="tarjeta">
+  <div class="tarjeta_medio">
+    <img
+      class="tarjeta_imagen"
+      src={srcImagen}
+      alt={titulo}
+      width="400"
+      height="300"
+      loading="lazy"
+    />
+    {puntuacion != null && <span class="tarjeta_tiempo">★ {puntuacion}</span>}
+    <button
+      class="tarjeta_favorito"
+      type="button"
+      aria-label={`Guardar ${titulo} en favoritos`}
+      aria-pressed="false"
+      data-id={id}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path
+          d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <div class="tarjeta_cuerpo">
+    <h2 class="tarjeta_titulo">
+      <a class="tarjeta_enlace" href={`${base}detalle/${id}`}>
+        {titulo}
+      </a>
+    </h2>
+    <p class="tarjeta_meta">{estado}</p>
+    <div class="tarjeta_etiquetas">
+      {formato && <Etiqueta tono="marca">{formato}</Etiqueta>}
+      {genero && <Etiqueta>{genero}</Etiqueta>}
+    </div>
+  </div>
+</article>
+
+<script>
+  // Astro incluye este script UNA sola vez por página, aunque haya 12 tarjetas.
+  // Por eso busca TODOS los corazones de la página.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const guardados = leerFavoritos();
+
+  document
+    .querySelectorAll<HTMLButtonElement>(".tarjeta_favorito")
+    .forEach((boton) => {
+      const id = boton.dataset.id ?? "";
+      // Al cargar: pintar los que ya estaban guardados
+      boton.setAttribute("aria-pressed", String(guardados.includes(id)));
+      // Al hacer clic: guardar o quitar, y actualizar el botón
+      boton.addEventListener("click", () => {
+        const guardada = alternarFavorito(id);
+        boton.setAttribute("aria-pressed", String(guardada));
+      });
+    });
+</script>
+
+<style>
+  .tarjeta {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+    overflow: hidden;
+    box-shadow: var(--sombra-1);
+    transition: box-shadow var(--transicion), transform var(--transicion);
+  }
+
+  .tarjeta:hover {
+    box-shadow: var(--sombra-2);
+    transform: translateY(-2px);
+  }
+
+  .tarjeta_medio {
+    position: relative;
+  }
+
+  .tarjeta_imagen {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--color-superficie);
+  }
+
+  .tarjeta_tiempo {
+    position: absolute;
+    left: var(--esp-2);
+    bottom: var(--esp-2);
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radio-pildora);
+    background: rgba(36, 27, 22, 0.78);
+    color: #ffffff;
+    font-size: var(--texto-xs);
+    font-weight: 700;
+  }
+
+  .tarjeta_favorito {
+    position: absolute;
+    top: var(--esp-2);
+    right: var(--esp-2);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pildora);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    cursor: pointer;
+  }
+
+  .tarjeta_favorito:hover {
+    color: var(--color-marca);
+  }
+
+  /* Guardada: el corazón se rellena de rojo.
+     El estado lo dice aria-pressed, no una clase nueva. */
+  .tarjeta_favorito[aria-pressed="true"] {
+    color: var(--color-marca);
+    border-color: var(--color-marca);
+  }
+
+  .tarjeta_favorito[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
+
+  .tarjeta_cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
+  }
+
+  .tarjeta_titulo {
+    font-size: var(--texto-m);
+    margin: 0;
+  }
+
+  .tarjeta_enlace {
+    color: var(--color-texto);
+    text-decoration: none;
+  }
+
+  /* Toda la tarjeta es clicable: el ::after del enlace la cubre completa */
+  .tarjeta_enlace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .tarjeta_enlace:focus-visible {
+    outline: none;
+  }
+
+  .tarjeta:has(.tarjeta_enlace:focus-visible) {
+    outline: 3px solid var(--color-marca);
+    outline-offset: 2px;
+  }
+
+  .tarjeta_meta {
+    margin: 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  .tarjeta_etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1);
+  }
+</style>

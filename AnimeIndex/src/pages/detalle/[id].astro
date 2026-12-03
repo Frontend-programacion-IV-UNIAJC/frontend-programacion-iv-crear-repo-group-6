@@ -1,0 +1,234 @@
+---
+// detalle/[id].astro
+// UNA plantilla que genera UNA página por anime: /detalle/1, /detalle/2, /detalle/16498...
+import Layout from "../../layouts/layout.astro";
+import Etiqueta from "../../components/ui/Etiqueta.astro";
+import Boton from "../../components/ui/Boton.astro";
+import { obtenerAnimes } from "../../services/api.js";
+import { animesPrueba } from "../../data/datos-de-prueba.js";
+
+// Tipo del anime (igual que en catalogo.astro)
+type Anime = {
+  id: string | number;
+  titulo: string;
+  formato: string;
+  estado: string;
+  episodios: number;
+  puntuacion: number | null;
+  genero: string;
+  sinopsis: string;
+  imagen: string;
+};
+
+// getStaticPaths le dice a Astro QUÉ páginas construir. Se ejecuta en el build.
+// params -> la dirección de cada página (el id reemplaza los corchetes [id]).
+// props -> los datos que recibe la página.
+export async function getStaticPaths() {
+  let animes: Anime[] = [];
+
+  try {
+    const datosApi = await obtenerAnimes();
+    animes = (datosApi.animes ?? []) as Anime[];
+  } catch (error) {
+    // Red de seguridad: si Kitsu falla durante el build, usamos datos de prueba
+    // para que igual se generen las páginas de detalle.
+    console.warn(
+      "[Kitsu] getStaticPaths: API falló, generando detalle con datos de prueba.",
+      error instanceof Error ? error.message : String(error)
+    );
+    animes = animesPrueba as Anime[];
+  }
+
+  return animes.map((anime) => ({
+    params: { id: String(anime.id) },
+    props: { anime },
+  }));
+}
+
+const { anime } = Astro.props;
+const { titulo, formato, estado, episodios, puntuacion, sinopsis, imagen } = anime;
+const base = import.meta.env.BASE_URL;
+
+// Si la imagen empieza con http se usa tal cual; si es local, se le antepone base
+const src = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`;
+
+// Texto de episodios (singular/plural)
+const textoEpisodios = episodios === 1 ? "1 episodio" : `${episodios} episodios`;
+---
+
+<Layout
+  titulo={`${titulo} — AnimeIndex`}
+  descripcion={sinopsis?.slice(0, 150) || `Ficha de ${titulo}.`}
+  activo="catalogo"
+>
+  <div class="contenedor detalle">
+    <a class="detalle_volver" href={`${base}catalogo`}>
+      <span aria-hidden="true">‹</span> Volver al catálogo
+    </a>
+
+    <section class="detalle_cabecera">
+      <img
+        class="detalle_imagen"
+        src={src}
+        alt={titulo}
+        width="550"
+        height="780"
+      />
+      <div class="detalle_info">
+        <p class="rotulo">{formato}</p>
+        <div class="detalle_titulo">
+          <h1>{titulo}</h1>
+          <button class="detalle_guardar" type="button" aria-pressed="false">
+            <span aria-hidden="true">♡</span> Guardar
+          </button>
+        </div>
+        <div class="detalle_etiquetas">
+          <Etiqueta tono="marca">{formato}</Etiqueta>
+          <Etiqueta>{estado}</Etiqueta>
+          {episodios > 0 && <Etiqueta>{textoEpisodios}</Etiqueta>}
+          {puntuacion != null && <Etiqueta>★ {puntuacion}</Etiqueta>}
+        </div>
+      </div>
+    </section>
+
+    <section class="detalle_cuerpo">
+      <h2>Sinopsis</h2>
+      {sinopsis ? (
+        <p class="detalle_sinopsis">{sinopsis}</p>
+      ) : (
+        <p class="detalle_sinopsis detalle_sinopsis--vacia">
+          Sin sinopsis disponible para este título.
+        </p>
+      )}
+    </section>
+
+    <div class="detalle_acciones">
+      <Boton href={`${base}catalogo`} variante="secundario">Ver otros animes</Boton>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .detalle {
+    display: grid;
+    gap: var(--esp-5);
+    padding-block: var(--esp-5);
+  }
+
+  .detalle_volver {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pildora);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .detalle_volver:hover {
+    border-color: var(--color-marca);
+    color: var(--color-marca);
+  }
+
+  /* Celular: imagen arriba y datos debajo. Escritorio: dos columnas. */
+  .detalle_cabecera {
+    display: grid;
+    gap: var(--esp-4);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .detalle_cabecera {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--esp-6);
+    }
+  }
+
+  .detalle_imagen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radio-l);
+    box-shadow: var(--sombra-2);
+    background: var(--color-superficie);
+  }
+
+  .detalle_info {
+    min-width: 0; /* sin esto, un título largo empuja la columna y aparece desplazamiento horizontal */
+  }
+
+  .detalle_titulo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--esp-3);
+  }
+
+  .detalle_titulo h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .detalle_guardar {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pildora);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .detalle_guardar:hover {
+    border-color: var(--color-marca);
+    color: var(--color-marca);
+  }
+
+  .detalle_guardar[aria-pressed="true"] {
+    background: var(--color-marca);
+    border-color: var(--color-marca);
+    color: #ffffff;
+  }
+
+  .detalle_etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-top: var(--esp-4);
+  }
+
+  .detalle_cuerpo {
+    padding-top: var(--esp-3);
+    border-top: 1px solid var(--color-borde);
+  }
+
+  .detalle_cuerpo h2 {
+    margin-bottom: var(--esp-3);
+  }
+
+  .detalle_sinopsis {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+    line-height: 1.7;
+  }
+
+  .detalle_sinopsis--vacia {
+    color: var(--color-texto-tenue);
+    font-style: italic;
+  }
+
+  .detalle_acciones {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--esp-3);
+  }
+</style>

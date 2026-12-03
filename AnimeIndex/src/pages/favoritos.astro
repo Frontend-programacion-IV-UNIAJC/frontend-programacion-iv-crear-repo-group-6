@@ -1,0 +1,106 @@
+---
+import Layout from "../layouts/layout.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+import { obtenerAnimes } from "../services/api.js";
+import { animesPrueba } from "../data/datos-de-prueba.js";
+
+type Anime = {
+  id: string | number;
+  titulo: string;
+  formato: string;
+  estado: string;
+  episodios: number;
+  puntuacion: number | null;
+  genero: string;
+  sinopsis: string;
+  imagen: string;
+};
+
+// En el build no sabemos qué guardó cada visitante: eso vive en SU navegador.
+// Por eso se dibujan todos los animes escondidos (mostrar={0}) y el JS muestra los suyos.
+let animes: Anime[] = [];
+try {
+  const datosApi = await obtenerAnimes();
+  animes = (datosApi.animes ?? []) as Anime[];
+} catch {
+  animes = animesPrueba as Anime[];
+}
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout
+  titulo="Favoritos — AnimeIndex"
+  descripcion="Los animes que guardaste para la próxima vez."
+  activo="favoritos"
+>
+  <section class="contenedor">
+    <p class="rotulo">Favoritos</p>
+    <h1>Tus animes guardados</h1>
+    <p class="entrada">Lo que guardes aquí queda en este navegador. No necesitas crear una cuenta.</p>
+    <p class="favoritos_conteo" role="status" id="favoritos-conteo"></p>
+    <CardGrid animes={animes} mostrar={0} />
+    <div id="sin-favoritos" hidden>
+      <Estado
+        tipo="vacio"
+        titulo="Todavía no guardas animes"
+        mensaje="Toca el corazón de un anime en el catálogo y aparecerá aquí."
+      >
+        <Boton href={`${base}catalogo`}>Ir al catálogo</Boton>
+      </Estado>
+    </div>
+    <noscript>
+      <p class="favoritos_aviso">Para ver tus favoritos, activa JavaScript en tu navegador.</p>
+    </noscript>
+  </section>
+</Layout>
+
+<script>
+  import { leerFavoritos } from "../scripts/favoritos.js";
+
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteo = document.querySelector<HTMLElement>("#favoritos-conteo")!;
+  const sinFavoritos = document.querySelector<HTMLElement>("#sin-favoritos")!;
+
+  function mostrar() {
+    const ids = leerFavoritos();
+    items.forEach((item) => {
+      item.hidden = !ids.includes(item.dataset.id ?? "");
+    });
+    // Se cuentan las tarjetas visibles, no los id: un id viejo puede no existir ya en la API
+    const visibles = items.filter((item) => !item.hidden).length;
+    conteo.textContent =
+      visibles === 1 ? "1 anime guardado" : `${visibles} animes guardados`;
+    conteo.hidden = visibles === 0;
+    sinFavoritos.hidden = visibles > 0;
+  }
+
+  mostrar();
+  // Si el visitante quita un corazón aquí mismo, la tarjeta desaparece sin recargar
+  document.addEventListener("favoritos:cambio", mostrar);
+</script>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+
+  .favoritos_conteo {
+    margin: var(--esp-4) 0 var(--esp-3);
+    font-size: var(--texto-s);
+    font-weight: 600;
+    color: var(--color-texto-suave);
+  }
+
+  .favoritos_aviso {
+    margin-top: var(--esp-5);
+    padding: var(--esp-5) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto-suave);
+    text-align: center;
+  }
+</style>

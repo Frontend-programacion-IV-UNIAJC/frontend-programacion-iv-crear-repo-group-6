@@ -26,31 +26,31 @@ Los animes provienen de la API de Kitsu (https://kitsu.io/api/edge/anime),una AP
 Red de seguridad: si la API falla durante el build (timeout, red caída,rate limit), hay AbortSignal.timeout(8000), chequeo de respuesta.ok ytry/catch que cae a los datos de prueba (src/data/datos-de-prueba.js).El sitio nunca se rompe.
 Búsqueda y filtros (JavaScript del lado del cliente)
 
-    Buscar: mientras se escribe, filtra por título, formato y estado. Nodistingue mayúsculas ni tildes (normaliza con NFD y quita diacríticos).
-    Filtros: por formato (TV, movie, OVA) y por estado (Finalizado, Enemisión). Las opciones se calculan con new Set() desde los datos reales.
-    Conteo: cambia con cada búsqueda, con singular/plural correcto("1 anime disponible" / "5 animes disponibles").
-    Estado vacío: si no hay resultados, aparece un mensaje con botón paralimpiar todo.
-    Paginación: 6 animes por página, con números y botones Anterior/Siguiente.Al filtrar vuelve a la página 1. Si hay una sola página, se esconde.
+Buscar: mientras se escribe, filtra por título, formato y estado. Nodistingue mayúsculas ni tildes (normaliza con NFD y quita diacríticos).
+Filtros: por formato (TV, movie, OVA) y por estado (Finalizado, Enemisión). Las opciones se calculan con new Set() desde los datos reales.
+Conteo: cambia con cada búsqueda, con singular/plural correcto("1 anime disponible" / "5 animes disponibles").
+Estado vacío: si no hay resultados, aparece un mensaje con botón paralimpiar todo.
+Paginación: 6 animes por página, con números y botones Anterior/Siguiente.Al filtrar vuelve a la página 1. Si hay una sola página, se esconde
 
 Favoritos (localStorage)
 
-    Cada tarjeta tiene un corazón que guarda el ID del anime en localStorage(clave animeindex:favoritos).
-    La selección sobrevive a una recarga del navegador.
-    La página de Favoritos muestra solo los guardados, con conteo y estado vacío.
-    Quitar un favorito en la página de favoritos lo esconde sin recargar(usando un CustomEvent).
+Cada tarjeta tiene un corazón que guarda el ID del anime en localStorage(clave animeindex:favoritos).
+La selección sobrevive a una recarga del navegador.
+La página de Favoritos muestra solo los guardados, con conteo y estado vacío.
+Quitar un favorito en la página de favoritos lo esconde sin recargar(usando un CustomEvent).
 
 Detalle con getStaticPaths
 
 Cada anime tiene su propia página estática (/detalle/1, /detalle/2, etc.).getStaticPaths genera una página por anime al momento del build.
 🎨 Diseño
 
-    Tema oscuro con acento rojo
-    Responsive: una columna en móvil, dos columnas en escritorio (cambio a900 px). Probado a 320 px sin desplazamiento horizontal.
-    Accesibilidad: foco visible con teclado, aria-pressed en filtros yfavoritos, aria-current en paginación, role="status" en conteos,enlace para saltar al contenido.
+Tema oscuro con acento rojo
+Responsive: una columna en móvil, dos columnas en escritorio (cambio a900 px). Probado a 320 px sin desplazamiento horizontal.
+Accesibilidad: foco visible con teclado, aria-pressed en filtros yfavoritos, aria-current en paginación, role="status" en conteos,enlace para saltar al contenido.
 
 📦 Estructura
 text
-
+```text
 AnimeIndex/
 ├── public/
 │   ├── favicon.svg
@@ -76,15 +76,16 @@ AnimeIndex/
 │   └── styles/           variables.css, global.css
 ├── astro.config.mjs
 └── package.json
+```
 
 🔌 API
 
-    Fuente: Kitsu API — https://kitsu.io/api/edge/anime
-    Rate limit: ~100 requests por minuto
-    Idioma: los títulos y sinopsis vienen en inglés. Solo se traducen los
-    estados ("finished" → "Finalizado") y la puntuación (escala 0-100 → 0-10).
-    Los títulos no se traducen porque requeriría un servicio externo.
-    Campos: ver tabla detallada más abajo.
+Fuente: Kitsu API — https://kitsu.io/api/edge/anime
+Rate limit: ~100 requests por minuto
+Idioma: los títulos y sinopsis vienen en inglés. Solo se traducen los
+estados ("finished" → "Finalizado") y la puntuación (escala 0-100 → 0-10).
+Los títulos no se traducen porque requeriría un servicio externo.
+Campos: ver tabla detallada más abajo.
 
 Campos de la tarjeta y de la API
 Campo de la tarjeta

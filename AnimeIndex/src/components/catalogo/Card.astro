@@ -13,8 +13,6 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
 
 <article class="tarjeta">
   <div class="tarjeta_medio">
-    
-    <!-- width y height reservan el espacio antes de que cargue la imagen -->
     <img
       class="tarjeta_imagen"
       src={srcImagen}
@@ -29,6 +27,7 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
       type="button"
       aria-label={`Guardar ${titulo} en favoritos`}
       aria-pressed="false"
+      data-id={id}
     >
       <svg
         viewBox="0 0 24 24"
@@ -50,7 +49,7 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
 
   <div class="tarjeta_cuerpo">
     <h2 class="tarjeta_titulo">
-        <a class="tarjeta_enlace" href={`${base}detalle/${id}`}>
+      <a class="tarjeta_enlace" href={`${base}detalle/${id}`}>
         {titulo}
       </a>
     </h2>
@@ -62,9 +61,30 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
   </div>
 </article>
 
+<script>
+  // Astro incluye este script UNA sola vez por página, aunque haya 12 tarjetas.
+  // Por eso busca TODOS los corazones de la página.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const guardados = leerFavoritos();
+
+  document
+    .querySelectorAll<HTMLButtonElement>(".tarjeta_favorito")
+    .forEach((boton) => {
+      const id = boton.dataset.id ?? "";
+      // Al cargar: pintar los que ya estaban guardados
+      boton.setAttribute("aria-pressed", String(guardados.includes(id)));
+      // Al hacer clic: guardar o quitar, y actualizar el botón
+      boton.addEventListener("click", () => {
+        const guardada = alternarFavorito(id);
+        boton.setAttribute("aria-pressed", String(guardada));
+      });
+    });
+</script>
+
 <style>
   .tarjeta {
-    position: relative; /* el ::after del enlace se mide desde aqui */
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -110,7 +130,7 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
     position: absolute;
     top: var(--esp-2);
     right: var(--esp-2);
-    z-index: 2; /* por encima del enlace que cubre la tarjeta */
+    z-index: 2;
     display: grid;
     place-items: center;
     width: 44px;
@@ -124,6 +144,17 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
 
   .tarjeta_favorito:hover {
     color: var(--color-marca);
+  }
+
+  /* Guardada: el corazón se rellena de rojo.
+     El estado lo dice aria-pressed, no una clase nueva. */
+  .tarjeta_favorito[aria-pressed="true"] {
+    color: var(--color-marca);
+    border-color: var(--color-marca);
+  }
+
+  .tarjeta_favorito[aria-pressed="true"] svg {
+    fill: currentColor;
   }
 
   .tarjeta_cuerpo {
@@ -171,4 +202,4 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
     flex-wrap: wrap;
     gap: var(--esp-1);
   }
-</style>  
+</style>

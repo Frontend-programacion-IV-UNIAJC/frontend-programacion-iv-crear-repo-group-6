@@ -60,12 +60,13 @@ function adaptarAnime(item) {
 }
 
 export async function obtenerAnimes({ busqueda = "", formato = "", estado = "", pagina = 1 } = {}) {
-  const limit = 12;
+  const limit = 20;
   const offset = (pagina - 1) * limit;
 
   const params = new URLSearchParams();
   params.set("page[limit]", String(limit));
   params.set("page[offset]", String(offset));
+  params.set("sort", "popularityRank");
 
   if (busqueda.trim()) params.set("filter[text]", busqueda.trim());
   if (FORMATOS[formato]) params.set("filter[subtype]", FORMATOS[formato]);

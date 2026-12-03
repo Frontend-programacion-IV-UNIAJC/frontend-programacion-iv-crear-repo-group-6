@@ -143,3 +143,7 @@ a:hover {
   color: var(--color-marca);
   margin: 0 0 var(--esp-2);
 }
+
+[hidden] {
+  display: none !important;
+}

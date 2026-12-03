@@ -1,5 +1,7 @@
 ---
 import Layout from "../layouts/layout.astro";
+import Boton from "../components/ui/Boton.astro";
+
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -8,26 +10,221 @@ const base = import.meta.env.BASE_URL;
   descripcion="Envía sugerencias, reportes o comentarios sobre AnimeIndex."
   activo="contacto"
 >
-  <section class="contenedor">
+  <section class="contenedor contacto">
     <p class="rotulo">Contacto</p>
     <h1>Escríbenos</h1>
-    <p class="entrada">Comparte sugerencias sobre el catálogo o reporta algún inconveniente.</p>
-    <div class="pendiente"></div>
+    <p class="entrada">
+      Comparte sugerencias sobre el catálogo o reporta algún inconveniente.
+      Respondemos en un máximo de 48 horas hábiles.
+    </p>
+
+    <form class="contacto_form" id="form-contacto" novalidate>
+      <div class="campo">
+        <label class="campo_label" for="nombre">Nombre</label>
+        <input
+          class="campo_input"
+          id="nombre"
+          name="nombre"
+          type="text"
+          required
+          autocomplete="name"
+          aria-required="true"
+        />
+        <p class="campo_error" id="error-nombre" hidden>Decinos tu nombre.</p>
+      </div>
+
+      <div class="campo">
+        <label class="campo_label" for="email">Email</label>
+        <input
+          class="campo_input"
+          id="email"
+          name="email"
+          type="email"
+          required
+          autocomplete="email"
+          aria-required="true"
+        />
+        <p class="campo_error" id="error-email" hidden>Escribí un email válido.</p>
+      </div>
+
+      <div class="campo">
+        <label class="campo_label" for="asunto">Asunto</label>
+        <input
+          class="campo_input"
+          id="asunto"
+          name="asunto"
+          type="text"
+          required
+          aria-required="true"
+        />
+        <p class="campo_error" id="error-asunto" hidden>Escribí un asunto.</p>
+      </div>
+
+      <div class="campo campo--completo">
+        <label class="campo_label" for="mensaje">Mensaje</label>
+        <textarea
+          class="campo_input campo_textarea"
+          id="mensaje"
+          name="mensaje"
+          rows="5"
+          required
+          aria-required="true"
+        ></textarea>
+        <p class="campo_error" id="error-mensaje" hidden>Escribí tu mensaje.</p>
+      </div>
+
+      <div class="contacto_acciones">
+        <Boton tipo="submit" tamano="grande">Enviar mensaje</Boton>
+      </div>
+    </form>
+
+    <div class="contacto_exito" id="exito" hidden role="status">
+      <h2>¡Mensaje enviado!</h2>
+      <p>Gracias por escribirnos. Te responderemos pronto.</p>
+      <Boton variante="secundario" href={`${base}catalogo`}>
+        Volver al catálogo
+      </Boton>
+    </div>
   </section>
 </Layout>
 
-<style>
-  .entrada {
-    max-width: var(--ancho-lectura);
-    color: var(--color-texto-suave);
+<script>
+  const formulario = document.querySelector<HTMLFormElement>("#form-contacto")!;
+  const exito = document.querySelector<HTMLElement>("#exito")!;
+
+  function validarCampo(input: HTMLInputElement | HTMLTextAreaElement): boolean {
+    const id = input.id;
+    const error = document.querySelector<HTMLElement>(`#error-${id}`);
+    let valido = true;
+
+    if (id === "email") {
+      const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      valido = regexEmail.test(input.value.trim());
+    } else {
+      valido = input.value.trim().length > 0;
+    }
+
+    if (error) error.hidden = valido;
+    input.setAttribute("aria-invalid", String(!valido));
+    return valido;
   }
 
-  .pendiente {
-    margin-top: var(--esp-5);
-    padding: var(--esp-6) var(--esp-4);
-    border: 2px dashed var(--color-borde-fuerte);
+  const campos = [...formulario.querySelectorAll("input, textarea")] as (HTMLInputElement | HTMLTextAreaElement)[];
+
+  campos.forEach((campo) => {
+    campo.addEventListener("blur", () => validarCampo(campo));
+  });
+
+  formulario.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const todoValido = campos.every(validarCampo);
+
+    if (todoValido) {
+      formulario.hidden = true;
+      exito.hidden = false;
+      exito.focus();
+    }
+  });
+</script>
+
+<style>
+  .contacto {
+    max-width: var(--ancho-lectura);
+  }
+
+  .entrada {
+    color: var(--color-texto-suave);
+    margin-bottom: var(--esp-5);
+  }
+
+  .contacto_form {
+    display: grid;
+    gap: var(--esp-4);
+  }
+
+  @media (min-width: 600px) {
+    .contacto_form {
+      grid-template-columns: 1fr 1fr;
+    }
+    .campo--completo {
+      grid-column: 1 / -1;
+    }
+    .contacto_acciones {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    min-width: 0;
+  }
+
+  .campo_label {
+    font-size: var(--texto-s);
+    font-weight: 600;
+    color: var(--color-texto);
+  }
+
+  .campo_input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--esp-3);
+    font: inherit;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-s);
+    transition: border-color var(--transicion);
+  }
+
+  .campo_textarea {
+    min-height: 120px;
+    padding: var(--esp-3);
+    resize: vertical;
+  }
+
+  .campo_input:focus {
+    outline: none;
+    border-color: var(--color-marca);
+    box-shadow: 0 0 0 3px var(--color-marca-suave);
+  }
+
+  .campo_input[aria-invalid="true"] {
+    border-color: var(--color-error);
+  }
+
+  .campo_error {
+    margin: 0;
+    font-size: var(--texto-xs);
+    color: var(--color-error);
+  }
+
+  .contacto_acciones {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: var(--esp-2);
+  }
+
+  .contacto_exito {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    padding: var(--esp-5);
+    background: var(--color-exito-suave);
+    border: 1px solid var(--color-exito);
     border-radius: var(--radio-m);
-    color: var(--color-texto-tenue);
-    text-align: center;
+  }
+
+  .contacto_exito h2 {
+    margin: 0;
+    color: var(--color-exito);
+  }
+
+  .contacto_exito p {
+    margin: 0;
+    color: var(--color-texto-suave);
   }
 </style>

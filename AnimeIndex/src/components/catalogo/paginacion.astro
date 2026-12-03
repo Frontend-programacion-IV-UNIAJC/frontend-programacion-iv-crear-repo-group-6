@@ -1,18 +1,20 @@
 ---
 // Paginacion.astro
-// Hoy solo se ve. Cambia de pagina cuando agreguemos JavaScript.
+// Navegación entre páginas. Los botones llevan data-pagina (números) o data-ir (anterior/siguiente)
+// para que el script del catálogo sepa qué hacer al hacer clic.
 const { actual = 1, total = 3 } = Astro.props;
 const paginas = Array.from({ length: total }, (_, i) => i + 1);
 ---
 
 <nav class="paginacion" aria-label="Páginas del catálogo">
-  <button class="paginacion_boton" type="button" disabled={actual === 1}>Anterior</button>
+  <button class="paginacion_boton" type="button" data-ir="anterior" disabled={actual === 1}>Anterior</button>
   <ol class="paginacion_lista">
     {paginas.map((n) => (
       <li>
         <button
           class="paginacion_boton paginacion_numero"
           type="button"
+          data-pagina={n}
           aria-current={n === actual ? "page" : undefined}
           aria-label={`Página ${n}`}
         >
@@ -21,7 +23,7 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
       </li>
     ))}
   </ol>
-  <button class="paginacion_boton" type="button" disabled={actual === total}>Siguiente</button>
+  <button class="paginacion_boton" type="button" data-ir="siguiente" disabled={actual === total}>Siguiente</button>
 </nav>
 
 <style>
@@ -79,4 +81,3 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
     cursor: not-allowed;
   }
 </style>
- 

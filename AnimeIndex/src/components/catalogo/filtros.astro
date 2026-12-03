@@ -1,7 +1,7 @@
 ---
 // Filtros.astro
-// Una fila desplazable en el celular; una barra lateral en escritorio.
-// Hoy solo se ven. Empiezan a filtrar cuando agreguemos JavaScript.
+// Barra lateral con botones de filtro. Cada botón trae data-grupo y data-valor
+// para que el script del catálogo sepa qué filtrar.
 interface Props {
   formatos?: string[];
   estados?: string[];
@@ -13,9 +13,9 @@ const { formatos = [], estados = [] } = Astro.props;
   <div class="filtros_grupo">
     <p class="filtros_titulo">Formato</p>
     <ul class="filtros_lista">
-      <li><button class="filtro" type="button" aria-pressed="true">Todos</button></li>
+      <li><button class="filtro" type="button" data-grupo="formato" data-valor="todos" aria-pressed="true">Todos</button></li>
       {formatos.map((f) => (
-        <li><button class="filtro" type="button" aria-pressed="false">{f}</button></li>
+        <li><button class="filtro" type="button" data-grupo="formato" data-valor={f} aria-pressed="false">{f}</button></li>
       ))}
     </ul>
   </div>
@@ -23,9 +23,9 @@ const { formatos = [], estados = [] } = Astro.props;
   <div class="filtros_grupo">
     <p class="filtros_titulo">Estado</p>
     <ul class="filtros_lista">
-      <li><button class="filtro" type="button" aria-pressed="true">Todos</button></li>
+      <li><button class="filtro" type="button" data-grupo="estado" data-valor="todos" aria-pressed="true">Todos</button></li>
       {estados.map((e) => (
-        <li><button class="filtro" type="button" aria-pressed="false">{e}</button></li>
+        <li><button class="filtro" type="button" data-grupo="estado" data-valor={e} aria-pressed="false">{e}</button></li>
       ))}
     </ul>
   </div>
@@ -36,7 +36,7 @@ const { formatos = [], estados = [] } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--esp-3);
-    min-width: 0; /* sin esto, la fila larga empuja la pagina hacia el lado */
+    min-width: 0;
   }
 
   .filtros_titulo {
@@ -48,7 +48,6 @@ const { formatos = [], estados = [] } = Astro.props;
     color: var(--color-texto-tenue);
   }
 
-  /* Celular: una fila que se desplaza de lado */
   .filtros_lista {
     display: flex;
     gap: var(--esp-2);
@@ -83,7 +82,6 @@ const { formatos = [], estados = [] } = Astro.props;
     color: #ffffff;
   }
 
-  /* Escritorio: tarjeta lateral y botones uno debajo del otro */
   @media (min-width: 900px) {
     .filtros {
       gap: var(--esp-5);

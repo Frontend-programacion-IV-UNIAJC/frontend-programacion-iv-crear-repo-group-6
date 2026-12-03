@@ -9,8 +9,6 @@ import Boton from "../components/ui/Boton.astro";
 import { obtenerAnimes } from "../services/api.js";
 import { animesPrueba } from "../data/datos-de-prueba.js";
 
-// Tipo del anime adaptado (sale de adaptarAnime en api.js).
-// Lo declaramos acá para que TS sepa qué forma tienen los datos y no se queje.
 type Anime = {
   id: string | number;
   titulo: string;
@@ -39,9 +37,11 @@ try {
 }
 
 // ---- Filtros calculados desde los datos reales (new Set) ----
-// new Set() saca los valores únicos; .filter(Boolean) saca los vacíos.
 const formatos = [...new Set(animes.map((a) => a.formato).filter(Boolean))];
 const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
+
+// Elementos por página (igual que el mockup: grid de varias columnas)
+const POR_PAGINA = 6;
 ---
 
 <Layout
@@ -69,9 +69,19 @@ const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
       <div class="catalogo_resultados">
         <BarraDeBusqueda />
         <p class="catalogo_conteo" role="status">
-          <strong>{animes.length}</strong> títulos disponibles
+          <strong id="conteo-numero">{animes.length}</strong>{" "}
+          <span id="conteo-texto">animes disponibles</span>
         </p>
-        <CardGrid animes={animes} />
+        <CardGrid animes={animes} mostrar={POR_PAGINA} />
+        <div id="sin-resultados" hidden>
+          <Estado
+            tipo="vacio"
+            titulo="No encontramos animes con ese filtro"
+            mensaje="Probá con menos filtros o buscá por otro título."
+          >
+            <Boton id="limpiar" variante="secundario">Ver todos los animes</Boton>
+          </Estado>
+        </div>
         <Paginacion actual={1} total={3} />
       </div>
     </div>
@@ -79,16 +89,26 @@ const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
 </Layout>
 
 <script>
-  // Todo lo que esta dentro de <script> corre en el NAVEGADOR, cuando el visitante usa la pagina.
-  // Lo de arriba (entre las rayas ---) ya corrio en el build y no existe en el navegador.
+  // Todo lo que está dentro de <script> corre en el NAVEGADOR, cuando el visitante usa la página.
+  // Lo de arriba (entre las rayas ---) ya corrió en el build y no existe en el navegador.
 
-  // 1. Buscar en la pagina los elementos que vamos a usar
-  const campo = document.querySelector("#buscar");
-  const items = [...document.querySelectorAll(".rejilla > li")];
-  const gruposFiltro = [...document.querySelectorAll(".filtros_grupo")];
-  const conteoEl = document.querySelector("[data-conteo]");
+  const POR_PAGINA = 6;
 
-  // 2. El estado: lo que eligio el visitante. Todo lo que se ve sale de aqui.
+  // 1. Buscar en la página los elementos que vamos a usar
+  const campo = document.querySelector<HTMLInputElement>("#buscar")!;
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteoNumero = document.querySelector<HTMLElement>("#conteo-numero")!;
+  const conteoTexto = document.querySelector<HTMLElement>("#conteo-texto")!;
+  const sinResultados = document.querySelector<HTMLElement>("#sin-resultados")!;
+  const limpiar = document.querySelector<HTMLButtonElement>("#limpiar")!;
+  const paginacion = document.querySelector<HTMLElement>(".paginacion")!;
+  const numeros = paginacion.querySelectorAll<HTMLButtonElement>("[data-pagina]");
+  const anterior = paginacion.querySelector<HTMLButtonElement>('[data-ir="anterior"]')!;
+  const siguiente = paginacion.querySelector<HTMLButtonElement>('[data-ir="siguiente"]')!;
+  const resultados = document.querySelector<HTMLElement>(".catalogo_resultados")!;
+
+  // 2. El estado: lo que eligió el visitante. Todo lo que se ve sale de aquí.
   const estadoCatalogo = {
     texto: "",
     formato: "todos",
@@ -96,8 +116,8 @@ const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
     pagina: 1,
   };
 
-  // 3. Minusculas y sin tildes, igual que data-buscar en CardGrid
-  function normalizar(texto = "") {
+  // 3. Minúsculas y sin tildes, igual que data-buscar en CardGrid
+  function normalizar(texto: string) {
     return String(texto)
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
@@ -105,74 +125,93 @@ const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
       .trim();
   }
 
-  // 4. ¿Este anime cumple con TODO lo que eligio el visitante?
-  function cumple(item: any) {
+  // 4. ¿Este anime cumple con TODO lo que eligió el visitante?
+  function cumple(item: HTMLLIElement) {
     const { buscar = "", formato = "", estado = "" } = item.dataset;
     const porTexto = buscar.includes(estadoCatalogo.texto);
-    const porFormato =
-      estadoCatalogo.formato === "todos" || formato === estadoCatalogo.formato;
-    const porEstado =
-      estadoCatalogo.estado === "todos" || estado === estadoCatalogo.estado;
+    const porFormato = estadoCatalogo.formato === "todos" || formato === estadoCatalogo.formato;
+    const porEstado = estadoCatalogo.estado === "todos" || estado === estadoCatalogo.estado;
     return porTexto && porFormato && porEstado;
   }
 
-  // 5. Dibujar: dejar visible solo lo que cumple con el estado (primera version: sin paginar)
+  // 5. Dibujar: decide qué se ve a partir del estado
   function mostrar() {
-    let visibles = 0;
+    const encontrados = items.filter(cumple);
+    const totalPaginas = Math.max(1, Math.ceil(encontrados.length / POR_PAGINA));
+    if (estadoCatalogo.pagina > totalPaginas) estadoCatalogo.pagina = totalPaginas;
+
+    // Solo los animes de la página actual
+    const desde = (estadoCatalogo.pagina - 1) * POR_PAGINA;
+    const visibles = encontrados.slice(desde, desde + POR_PAGINA);
+
     items.forEach((item) => {
-      const coincide = cumple(item);
-      (item as HTMLElement).hidden = !coincide;
-      if (coincide) visibles += 1;
+      item.hidden = !visibles.includes(item);
     });
 
-    if (conteoEl) {
-      conteoEl.textContent = String(visibles);
-    }
+    // Conteo (role="status": el lector de pantalla lo anuncia) y estado vacío
+    conteoNumero.textContent = String(encontrados.length);
+    conteoTexto.textContent =
+      encontrados.length === 1 ? "anime disponible" : "animes disponibles";
+    sinResultados.hidden = encontrados.length > 0;
+
+    // Paginación: esconder los números que sobran y marcar la página actual
+    paginacion.hidden = totalPaginas === 1;
+    numeros.forEach((boton) => {
+      const n = Number(boton.dataset.pagina);
+      boton.parentElement!.hidden = n > totalPaginas;
+      if (n === estadoCatalogo.pagina) boton.setAttribute("aria-current", "page");
+      else boton.removeAttribute("aria-current");
+    });
+    anterior.disabled = estadoCatalogo.pagina === 1;
+    siguiente.disabled = estadoCatalogo.pagina === totalPaginas;
   }
 
   // 6. Escuchar al visitante: cada evento cambia el estado y vuelve a dibujar
-  campo?.addEventListener("input", () => {
-    estadoCatalogo.texto = normalizar((campo as HTMLInputElement).value);
-    estadoCatalogo.pagina = 1; // un filtro nuevo siempre empieza en la pagina 1
-    mostrar();
-  });
-
-  gruposFiltro.forEach((grupo, indice) => {
-    const botones = [...grupo.querySelectorAll(".filtro")];
-    botones.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        botones.forEach((b) => b.setAttribute("aria-pressed", "false"));
-        btn.setAttribute("aria-pressed", "true");
-
-        const valor = normalizar(btn.textContent) || "todos";
-        if (indice === 0) estadoCatalogo.formato = valor;
-        if (indice === 1) estadoCatalogo.estado = valor;
-
-        estadoCatalogo.pagina = 1;
-        mostrar();
-      });
-    });
-  });
-  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
-
-botonesFiltro.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    // grupo solo puede ser "formato" o "estado": las dos llaves del estado que filtran
-    const grupo = boton.dataset.grupo as "formato" | "estado" | undefined;
-    if (!grupo) return;
-
-    const valor = normalizar(boton.dataset.valor ?? boton.textContent ?? "todos") || "todos";
-    estadoCatalogo[grupo] = valor;
+  campo.addEventListener("input", () => {
+    estadoCatalogo.texto = normalizar(campo.value);
     estadoCatalogo.pagina = 1;
-
-    // Solo un botón presionado por grupo
-    document.querySelectorAll<HTMLButtonElement>(`.filtro[data-grupo="${grupo}"]`).forEach((b) => {
-      b.setAttribute("aria-pressed", String(b === boton));
-    });
-
     mostrar();
   });
-});
+
+  botonesFiltro.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      const grupo = boton.dataset.grupo as "formato" | "estado";
+      const valor = normalizar(boton.dataset.valor ?? "todos");
+      estadoCatalogo[grupo] = valor;
+      estadoCatalogo.pagina = 1;
+
+      // Solo un botón presionado por grupo
+      document
+        .querySelectorAll<HTMLButtonElement>(`.filtro[data-grupo="${grupo}"]`)
+        .forEach((b) => {
+          b.setAttribute("aria-pressed", String(b === boton));
+        });
+
+      mostrar();
+    });
+  });
+
+  // Un solo escuchador para todos los botones de la paginación (delegación de eventos)
+  paginacion.addEventListener("click", (evento) => {
+    const boton = (evento.target as HTMLElement).closest("button");
+    if (!boton || boton.disabled) return;
+    if (boton.dataset.pagina) estadoCatalogo.pagina = Number(boton.dataset.pagina);
+    if (boton.dataset.ir === "anterior") estadoCatalogo.pagina -= 1;
+    if (boton.dataset.ir === "siguiente") estadoCatalogo.pagina += 1;
+    mostrar();
+    resultados.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Botón limpiar: borra búsqueda y filtros, vuelve a la página 1
+  limpiar.addEventListener("click", () => {
+    campo.value = "";
+    Object.assign(estadoCatalogo, { texto: "", formato: "todos", estado: "todos", pagina: 1 });
+    botonesFiltro.forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.dataset.valor === "todos"))
+    );
+    mostrar();
+    campo.focus();
+  });
 
   mostrar();
 </script>
@@ -193,14 +232,12 @@ botonesFiltro.forEach((boton) => {
     font-size: var(--texto-s);
   }
 
-  /* Celular: filtros arriba y resultados debajo (una sola columna) */
   .catalogo {
     display: grid;
     gap: var(--esp-4);
     margin-top: var(--esp-5);
   }
 
-  /* Escritorio: barra lateral de 240 px y el resto para las tarjetas */
   @media (min-width: 900px) {
     .catalogo {
       grid-template-columns: 240px 1fr;
@@ -211,6 +248,7 @@ botonesFiltro.forEach((boton) => {
 
   .catalogo_resultados {
     min-width: 0;
+    scroll-margin-top: 8rem;
   }
 
   .catalogo_conteo {

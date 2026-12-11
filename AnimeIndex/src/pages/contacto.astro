@@ -25,12 +25,13 @@ const base = import.meta.env.BASE_URL;
           class="campo_input"
           id="nombre"
           name="nombre"
+          aria-describedby="error-nombre"
           type="text"
           required
           autocomplete="name"
           aria-required="true"
         />
-        <p class="campo_error" id="error-nombre" hidden>Decinos tu nombre.</p>
+        <p class="campo_error" id="error-nombre" hidden>Escribe tu nombre.</p>
       </div>
 
       <div class="campo">
@@ -39,12 +40,13 @@ const base = import.meta.env.BASE_URL;
           class="campo_input"
           id="email"
           name="email"
+          aria-describedby="error-email"
           type="email"
           required
           autocomplete="email"
           aria-required="true"
         />
-        <p class="campo_error" id="error-email" hidden>Escribí un email válido.</p>
+        <p class="campo_error" id="error-email" hidden>Escribe un email válido.</p>
       </div>
 
       <div class="campo">
@@ -53,11 +55,12 @@ const base = import.meta.env.BASE_URL;
           class="campo_input"
           id="asunto"
           name="asunto"
+          aria-describedby="error-asunto"
           type="text"
           required
           aria-required="true"
         />
-        <p class="campo_error" id="error-asunto" hidden>Escribí un asunto.</p>
+        <p class="campo_error" id="error-asunto" hidden>Escribe un asunto.</p>
       </div>
 
       <div class="campo campo--completo">
@@ -66,11 +69,12 @@ const base = import.meta.env.BASE_URL;
           class="campo_input campo_textarea"
           id="mensaje"
           name="mensaje"
+          aria-describedby="error-mensaje"
           rows="5"
           required
           aria-required="true"
         ></textarea>
-        <p class="campo_error" id="error-mensaje" hidden>Escribí tu mensaje.</p>
+        <p class="campo_error" id="error-mensaje" hidden>Escribe tu mensaje.</p>
       </div>
 
       <div class="contacto_acciones">
@@ -78,7 +82,7 @@ const base = import.meta.env.BASE_URL;
       </div>
     </form>
 
-    <div class="contacto_exito" id="exito" hidden role="status">
+    <div class="contacto_exito" id="exito" hidden role="status" tabindex="-1">
       <h2>¡Mensaje enviado!</h2>
       <p>Gracias por escribirnos. Te responderemos pronto.</p>
       <Boton variante="secundario" href={`${base}catalogo`}>
@@ -113,17 +117,21 @@ const base = import.meta.env.BASE_URL;
 
   campos.forEach((campo) => {
     campo.addEventListener("blur", () => validarCampo(campo));
+    campo.addEventListener("input", () => {
+      if (campo.getAttribute("aria-invalid") === "true") validarCampo(campo);
+    });
   });
 
   formulario.addEventListener("submit", (evento) => {
     evento.preventDefault();
-    const todoValido = campos.every(validarCampo);
-
-    if (todoValido) {
-      formulario.hidden = true;
-      exito.hidden = false;
-      exito.focus();
+    const invalidos = campos.filter((campo) => !validarCampo(campo));
+    if (invalidos.length > 0) {
+      invalidos[0].focus();
+      return;
     }
+    formulario.hidden = true;
+    exito.hidden = false;
+    exito.focus();
   });
 </script>
 

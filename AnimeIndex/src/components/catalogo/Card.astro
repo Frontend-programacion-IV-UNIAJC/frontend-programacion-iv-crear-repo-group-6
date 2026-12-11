@@ -3,7 +3,12 @@
 // Resumen de un anime recibido por props (no hace fetch)
 import Etiqueta from "../ui/Etiqueta.astro";
 
-const { anime } = Astro.props;
+// prioridad: las primeras tarjetas se ven al abrir, así que no esperan (loading="eager").
+interface Props {
+  anime: any;
+  prioridad?: boolean;
+}
+const { anime, prioridad = false } = Astro.props;
 const { id, titulo, formato, estado, puntuacion, genero, imagen } = anime;
 const base = import.meta.env.BASE_URL;
 
@@ -19,7 +24,7 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
       alt={titulo}
       width="400"
       height="300"
-      loading="lazy"
+      loading={prioridad ? "eager" : "lazy"}
     />
     {puntuacion != null && <span class="tarjeta_tiempo">★ {puntuacion}</span>}
     <button

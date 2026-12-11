@@ -78,7 +78,7 @@ const textoEpisodios = episodios === 1 ? "1 episodio" : `${episodios} episodios`
         <p class="rotulo">{formato}</p>
         <div class="detalle_titulo">
           <h1>{titulo}</h1>
-          <button class="detalle_guardar" type="button" aria-pressed="false">
+          <button class="detalle_guardar" type="button" aria-pressed="false" data-id={anime.id}>
             <span aria-hidden="true">♡</span> Guardar
           </button>
         </div>
@@ -107,6 +107,22 @@ const textoEpisodios = episodios === 1 ? "1 episodio" : `${episodios} episodios`
     </div>
   </div>
 </Layout>
+
+<script>
+  // El mismo cajón de favoritos que usan las tarjetas del catálogo.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const boton = document.querySelector<HTMLButtonElement>(".detalle_guardar")!;
+  const id = boton.dataset.id ?? "";
+
+  function pintar(guardada: boolean) {
+    boton.setAttribute("aria-pressed", String(guardada));
+    boton.lastChild!.textContent = guardada ? " Guardada" : " Guardar";
+  }
+
+  pintar(leerFavoritos().includes(id));
+  boton.addEventListener("click", () => pintar(alternarFavorito(id)));
+</script>
 
 <style>
   .detalle {

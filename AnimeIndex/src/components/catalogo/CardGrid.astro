@@ -31,7 +31,7 @@ const normalizar = (texto = "") =>
         [anime.titulo, anime.formato, anime.estado, anime.genero].join(" ")
       )}
     >
-      <Card anime={anime} />
+     <Card anime={anime} prioridad={i < Math.min(3, limiteVisible)} />
     </li>
   ))}
 </ul>

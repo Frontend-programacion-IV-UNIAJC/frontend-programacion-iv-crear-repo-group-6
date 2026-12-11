@@ -41,8 +41,9 @@ const base = import.meta.env.BASE_URL;
     <h1>Tus animes guardados</h1>
     <p class="entrada">Lo que guardes aquí queda en este navegador. No necesitas crear una cuenta.</p>
     <p class="favoritos_conteo" role="status" id="favoritos-conteo"></p>
+    <h2 class="solo-lectores">Animes guardados</h2>
     <CardGrid animes={animes} mostrar={0} />
-    <div id="sin-favoritos" hidden>
+    <div id="sin-favoritos">
       <Estado
         tipo="vacio"
         titulo="Todavía no guardas animes"

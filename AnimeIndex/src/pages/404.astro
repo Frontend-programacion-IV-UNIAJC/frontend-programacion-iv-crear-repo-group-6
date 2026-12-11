@@ -1,0 +1,22 @@
+---
+// 404.astro
+// GitHub Pages muestra esta página cuando la dirección no existe.
+import Layout from "../layouts/layout.astro";
+import Estado from "../components/ui/Estado.astro";
+import Boton from "../components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+
+<Layout titulo="Página no encontrada — AnimeIndex" descripcion="Esta página no existe." activo="">
+  <div class="contenedor">
+    <h1 class="solo-lectores">Página no encontrada</h1>
+    <Estado
+      tipo="vacio"
+      titulo="Esta página no existe"
+      mensaje="Puede que la dirección esté mal escrita o que el anime ya no esté."
+    >
+      <Boton href={`${base}catalogo`}>Ir al catálogo</Boton>
+    </Estado>
+  </div>
+</Layout>

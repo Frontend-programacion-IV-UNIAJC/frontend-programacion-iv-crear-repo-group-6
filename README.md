@@ -7,7 +7,7 @@ Willian Castillo
 AnimeIndex es un catálogo web para encontrar series y películas de anime enun solo lugar: sinopsis, puntuación, formato y estado a la vista, con filtrospor formato y estado, búsqueda por título y página de detalle por anime.
 🔗 Sitio publicado
 
-    URL:
+    URL:https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
 
 
 📄 Páginas del sitio

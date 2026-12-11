@@ -6,7 +6,7 @@ Muchos sitios de anime saturan la pantalla antes de mostrar lo esencial. AnimeIn
 https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
 
 ## Captura
-![Inicio de AnimeIndex](Docs/04-Evidencias/capturas/PC/inicio.png)
+![Inicio de AnimeIndex](docs/04-Evidencias/capturas/PC/inicio.png)
 
 ## Integrantes
 | Nombre | GitHub | Aporte |

@@ -39,7 +39,7 @@ const {
   <body>
     <a class="saltar" href="#contenido">Saltar al contenido</a>
     <Header activo={activo} />
-    <main id="contenido" class={`main main--${ancho}`}>
+    <main id="contenido" class:list={["main", `main--${ancho}`, { "main--franja": activo !== "inicio" }]}>
       <slot />
     </main>
     <Footer />
@@ -57,5 +57,15 @@ const {
   .main--ancho {
     padding-top: 0;
     padding-bottom: 0;
+  }
+  /* Mismo degradado rojo de la portada de inicio, en las demás páginas */
+  .main--franja {
+    padding-top: var(--esp-6);
+    padding-bottom: var(--esp-7);
+    background: linear-gradient(180deg, var(--color-marca-suave), transparent) top / 100% 22rem no-repeat;
+  }
+  /* El rótulo sobre cada título siempre va en rojo, como en inicio */
+  .main :global(.rotulo) {
+    color: var(--color-marca);
   }
 </style>

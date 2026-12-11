@@ -5,44 +5,15 @@ import Layout from "../../layouts/layout.astro";
 import Etiqueta from "../../components/ui/Etiqueta.astro";
 import Boton from "../../components/ui/Boton.astro";
 import { obtenerAnimes } from "../../services/api.js";
-import { animesPrueba } from "../../data/datos-de-prueba.js";
+import type { Anime } from "../../services/tipos";
 
-// Tipo del anime (igual que en catalogo.astro)
-type Anime = {
-  id: string | number;
-  titulo: string;
-  formato: string;
-  estado: string;
-  episodios: number;
-  puntuacion: number | null;
-  genero: string;
-  sinopsis: string;
-  imagen: string;
-};
-
-// getStaticPaths le dice a Astro QUÉ páginas construir. Se ejecuta en el build.
-// params -> la dirección de cada página (el id reemplaza los corchetes [id]).
-// props -> los datos que recibe la página.
 export async function getStaticPaths() {
-  let animes: Anime[] = [];
+  const { animes } = await obtenerAnimes();
+  return animes.map((anime: Anime) => ({ params: { id: String(anime.id) }, props: { anime } }));
+}
 
-  try {
-    const datosApi = await obtenerAnimes();
-    animes = (datosApi.animes ?? []) as Anime[];
-  } catch (error) {
-    // Red de seguridad: si Kitsu falla durante el build, usamos datos de prueba
-    // para que igual se generen las páginas de detalle.
-    console.warn(
-      "[Kitsu] getStaticPaths: API falló, generando detalle con datos de prueba.",
-      error instanceof Error ? error.message : String(error)
-    );
-    animes = animesPrueba as Anime[];
-  }
-
-  return animes.map((anime) => ({
-    params: { id: String(anime.id) },
-    props: { anime },
-  }));
+interface Props {
+  anime: Anime;
 }
 
 const { anime } = Astro.props;
@@ -117,7 +88,7 @@ const textoEpisodios = episodios === 1 ? "1 episodio" : `${episodios} episodios`
 
   function pintar(guardada: boolean) {
     boton.setAttribute("aria-pressed", String(guardada));
-    boton.lastChild!.textContent = guardada ? " Guardada" : " Guardar";
+    boton.lastChild!.textContent = guardada ? " Guardado" : " Guardar";
   }
 
   pintar(leerFavoritos().includes(id));
@@ -210,9 +181,9 @@ const textoEpisodios = episodios === 1 ? "1 episodio" : `${episodios} episodios`
   }
 
   .detalle_guardar[aria-pressed="true"] {
-    background: var(--color-marca);
+    background: var(--color-accion);
     border-color: var(--color-marca);
-    color: #ffffff;
+    color: var(--color-sobre-marca);
   }
 
   .detalle_etiquetas {

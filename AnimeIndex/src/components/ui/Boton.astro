@@ -1,4 +1,11 @@
 ---
+interface Props {
+  href?: string;
+  variante?: "primario" | "secundario" | "fantasma";
+  tamano?: "normal" | "grande";
+  tipo?: "button" | "submit";
+  id?: string;
+}
 // Boton.astro
 // Un boton o un enlace con la misma apariencia.
 // Props:
@@ -54,14 +61,14 @@ const clases = ["boton", `boton--${variante}`, `boton--${tamano}`].join(" ");
   }
 
   .boton--primario {
-    background: var(--color-marca);
-    color: #ffffff;
+    background: var(--color-accion);
+    color: var(--color-sobre-marca);
     box-shadow: var(--sombra-1);
   }
 
   .boton--primario:hover {
     background: var(--color-marca-oscuro);
-    color: #ffffff;
+    color: var(--color-sobre-marca);
     box-shadow: var(--sombra-2);
   }
 
@@ -73,7 +80,7 @@ const clases = ["boton", `boton--${variante}`, `boton--${tamano}`].join(" ");
 
   .boton--secundario:hover {
     background: var(--color-marca-suave);
-    color: var(--color-marca-oscuro);
+    color: var(--color-marca-texto);
     border-color: var(--color-marca);
   }
 

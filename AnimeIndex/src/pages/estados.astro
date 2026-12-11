@@ -55,14 +55,14 @@ const base = import.meta.env.BASE_URL;
         titulo="No pudimos cargar el catálogo"
         mensaje="Puede ser tu conexión o el servicio de anime. Vuelve a intentarlo en unos segundos."
       >
-        <Boton>Reintentar</Boton>
+        <Boton href={`${base}catalogo`}>Reintentar</Boton>
       </Estado>
     </section>
 
     <aside class="aviso">
       <p class="aviso_titulo">Aviso técnico para cuando lleguen los datos reales</p>
       <p>
-        Cuando Jikan API no encuentra coincidencias devuelve <code>data: []</code>,
+        Cuando la API no encuentra coincidencias devuelve <code>data: []</code>,
         mientras que un fallo HTTP o de red lanza error. Trata una respuesta válida sin
         resultados como estado <em>Vacío</em>, no como <em>Error</em>, y respeta el límite
         de peticiones para no disparar <code>429</code>.
@@ -107,7 +107,7 @@ const base = import.meta.env.BASE_URL;
 
   .aviso_titulo {
     font-weight: 700;
-    color: var(--color-marca-oscuro);
+    color: var(--color-marca-texto);
     margin-bottom: var(--esp-1) !important;
   }
 

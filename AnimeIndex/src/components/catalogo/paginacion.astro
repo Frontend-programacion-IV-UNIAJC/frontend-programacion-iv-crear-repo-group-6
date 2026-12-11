@@ -1,4 +1,8 @@
 ---
+interface Props {
+  actual?: number;
+  total: number;
+}
 // Paginacion.astro
 // Navegación entre páginas. Los botones llevan data-pagina (números) o data-ir (anterior/siguiente)
 // para que el script del catálogo sepa qué hacer al hacer clic.
@@ -70,9 +74,9 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
   }
 
   .paginacion_boton[aria-current="page"] {
-    background: var(--color-marca);
+    background: var(--color-accion);
     border-color: var(--color-marca);
-    color: #ffffff;
+    color: var(--color-sobre-marca);
   }
 
   .paginacion_boton:disabled {

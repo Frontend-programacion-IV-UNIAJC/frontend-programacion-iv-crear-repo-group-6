@@ -4,7 +4,10 @@
 :root {
   /* Color de la marca — rojo */
   --color-marca: #ef4444;
-  --color-marca-oscuro: #dc2626;
+  --color-marca-oscuro: #b91c1c;
+  --color-accion: #dc2626;
+  --color-marca-texto: #fca5a5;
+  --color-sobre-marca: #ffffff;
   --color-marca-suave: rgba(239, 68, 68, 0.15);
   --color-marca-borde: rgba(239, 68, 68, 0.35);
 

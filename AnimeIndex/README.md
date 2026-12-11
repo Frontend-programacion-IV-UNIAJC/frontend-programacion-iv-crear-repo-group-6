@@ -1,43 +1,84 @@
-# Astro Starter Kit: Minimal
+# AnimeIndex
 
-```sh
-npm create astro@latest -- --template minimal
+Muchos sitios de anime saturan la pantalla antes de mostrar lo esencial. AnimeIndex reúne sinopsis, puntuación, formato y estado en un catálogo claro para decidir qué ver.
+
+## Sitio publicado
+https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
+
+## Captura
+![Inicio de AnimeIndex](docs/evidencias/capturas/inicio-escritorio.png)
+
+## Integrantes
+| Nombre | GitHub | Aporte |
+|---|---|---|
+| Willian Castillo | [@WillianC17](https://github.com/WillianC17) | Estructura Astro, API, catálogo, JavaScript y publicación |
+| hmelo-max | [@hmelo-max](https://github.com/hmelo-max) | Briefing, boceto y mockup |
+
+## Pantallas
+| Ruta | Descripción |
+|---|---|
+| `/` | Presentación, destacados y acceso al catálogo |
+| `/catalogo` | Búsqueda, filtros y paginación |
+| `/catalogo/[id]` | Ficha de cada anime, con botón para guardar |
+| `/favoritos` | Animes guardados en este navegador |
+| `/contacto` | Formulario validado |
+| `/acerca-de` | Problema, decisiones y créditos |
+| `/404` | Página no encontrada |
+| `/estados` | Referencia de cargando, datos, vacío y error |
+
+## API
+[Kitsu](https://kitsu.docs.apiary.io/): los 20 animes más populares (título, formato, estado, episodios, puntuación, sinopsis y póster). Se consulta al compilar en `src/services/api.js`, que adapta la respuesta. Si falla, usa `src/data/datos-de-prueba.js`. Títulos y sinopsis llegan en inglés.
+
+## JavaScript en el navegador
+- Búsqueda sin distinguir tildes ni mayúsculas, combinada con filtros.
+- Paginación de 6 en 6 y conteo de resultados.
+- Favoritos con `localStorage`.
+- Validación del formulario (no envía datos a un servidor).
+
+## Ejecutar localmente
+Requiere Node 22.22 o superior.
+```bash
+git clone https://github.com/Frontend-programacion-IV-UNIAJC/frontend-programacion-iv-crear-repo-group-6.git
+cd frontend-programacion-iv-crear-repo-group-6
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Publicar
+`npm run deploy` compila y sube `dist/` a la rama `gh-pages`. `astro.config.mjs` define `base` con el nombre del repositorio y `public/.nojekyll` permite que GitHub Pages sirva la carpeta `_astro`.
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
+## Estructura
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+docs/                documentación y evidencias
+public/              .nojekyll, favicon, img
+src/components/      catalogo, layout, ui
+src/data/            datos de prueba
+src/layouts/         Layout.astro
+src/pages/           rutas del sitio
+src/scripts/         favoritos.js
+src/services/        api.js, tipos.ts
+src/styles/          variables.css, global.css
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Accesibilidad
+`lang="es"`, enlace para saltar al contenido, foco visible, etiquetas en los campos, errores con `aria-describedby` y `aria-invalid`, `aria-pressed` en filtros y favoritos, y conteos con `role="status"`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Rendimiento (Lighthouse móvil)
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| `/` | | | | |
+| `/catalogo` | | | | |
+| `/catalogo/[id]` | | | | |
+| `/favoritos` | | | | |
+| `/contacto` | | | | |
+| `/acerca-de` | | | | |
+| `/404` | | | | |
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Decisiones de diseño
+- Tema oscuro con acento rojo para que destaquen los pósteres.
+- Títulos con serif y texto con fuente del sistema, sin descargar fuentes.
+- Tarjetas en cuadrícula adaptable y detalle en dos columnas en escritorio.
+- Colores y espaciados centralizados en `variables.css`.
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Créditos
+Datos e imágenes de [Kitsu](https://kitsu.io). Hecho con [Astro](https://astro.build). Programación IV Frontend, UNIAJC, 2026.

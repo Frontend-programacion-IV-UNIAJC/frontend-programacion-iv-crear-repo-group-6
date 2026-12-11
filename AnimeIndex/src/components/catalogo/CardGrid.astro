@@ -4,8 +4,10 @@
 // mostrar: cuántas se ven al cargar (las demás quedan con hidden para filtrar/paginar con JS)
 import Card from "./Card.astro";
 
+import type { Anime } from "../../services/tipos";
+
 interface Props {
-  animes?: any[];
+  animes?: Anime[];
   mostrar?: number;
 }
 

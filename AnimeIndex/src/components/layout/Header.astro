@@ -1,4 +1,7 @@
 ---
+interface Props {
+  activo?: string;
+}
 // Header.astro
 // Marca y navegación principal
 const base = import.meta.env.BASE_URL;
@@ -88,8 +91,8 @@ const enlaces = [
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: var(--color-marca);
-    color: #ffffff;
+    background: var(--color-accion);
+    color: var(--color-sobre-marca);
     flex-shrink: 0;
   }
 
@@ -154,7 +157,7 @@ const enlaces = [
 
   .navegacion_enlace.es-activo {
     background: var(--color-marca-suave);
-    color: var(--color-marca);
+    color: var(--color-marca-texto);
   }
 
   @media (min-width: 860px) {

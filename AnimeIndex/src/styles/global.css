@@ -64,7 +64,7 @@ a {
 }
 
 a:hover {
-  color: var(--color-marca-oscuro);
+  color: var(--color-marca-texto);
 }
 
 /* Foco del teclado nunca se elimina */
@@ -120,8 +120,8 @@ a:hover {
   left: var(--esp-3);
   top: -4rem;
   z-index: 50;
-  background: var(--color-marca);
-  color: #fff;
+  background: var(--color-accion);
+  color: var(--color-sobre-marca);
   padding: var(--esp-2) var(--esp-4);
   border-radius: var(--radio-s);
   text-decoration: none;
@@ -130,7 +130,7 @@ a:hover {
 
 .saltar:focus {
   top: var(--esp-3);
-  color: #fff;
+  color: var(--color-sobre-marca);
 }
 
 /* Rótulo: etiqueta pequeña en mayúsculas arriba de los títulos */

@@ -1,113 +1,84 @@
-AnimeIndex — Catálogo de anime
+# AnimeIndex
 
-Proyecto académico de Programación IV · Frontend (UNIAJC), Grupo 6.
+Muchos sitios de anime saturan la pantalla antes de mostrar lo esencial. AnimeIndex reúne sinopsis, puntuación, formato y estado en un catálogo claro para decidir qué ver.
 
-Willian Castillo
+## Sitio publicado
+https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
 
-AnimeIndex es un catálogo web para encontrar series y películas de anime enun solo lugar: sinopsis, puntuación, formato y estado a la vista, con filtrospor formato y estado, búsqueda por título y página de detalle por anime.
-🔗 Sitio publicado
+## Captura
+![Inicio de AnimeIndex](docs/evidencias/capturas/inicio-escritorio.png)
 
-    URL:https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
+## Integrantes
+| Nombre | GitHub | Aporte |
+|---|---|---|
+| Willian Castillo | [@WillianC17](https://github.com/WillianC17) | Estructura Astro, API, catálogo, JavaScript y publicación |
+| hmelo-max | [@hmelo-max](https://github.com/hmelo-max) | Briefing, boceto y mockup |
 
+## Pantallas
+| Ruta | Descripción |
+|---|---|
+| `/` | Presentación, destacados y acceso al catálogo |
+| `/catalogo` | Búsqueda, filtros y paginación |
+| `/catalogo/[id]` | Ficha de cada anime, con botón para guardar |
+| `/favoritos` | Animes guardados en este navegador |
+| `/contacto` | Formulario validado |
+| `/acerca-de` | Problema, decisiones y créditos |
+| `/404` | Página no encontrada |
+| `/estados` | Referencia de cargando, datos, vacío y error |
 
-📄 Páginas del sitio
-Página	Qué hace
-Inicio (/)	Portada con hero, 3 animes destacados y explicación de cómo funciona el sitio
-Catálogo (/catalogo)	Listado de 20 animes con buscador, filtros por formato y estado, conteo de resultados, estado vacío y paginación
-Detalle (/detalle/[id])	Una página por anime con póster grande, título, etiquetas (formato, estado, episodios, puntuación), sinopsis y botón para guardar en favoritos
-Favoritos (/favoritos)	Muestra solo los animes guardados (con localStorage), con conteo y estado vacío si no hay ninguno
-Contacto (/contacto)	Formulario con Nombre, Email, Asunto y Mensaje, con validación del lado del cliente y mensaje de éxito
-Acerca de (/acerca-de)	Explica el problema que resuelve, para quién es, decisiones de diseño y créditos de la API
-⚙️ Cómo funciona
-Datos
+## API
+[Kitsu](https://kitsu.docs.apiary.io/): los 20 animes más populares (título, formato, estado, episodios, puntuación, sinopsis y póster). Se consulta al compilar en `src/services/api.js`, que adapta la respuesta. Si falla, usa `src/data/datos-de-prueba.js`. Títulos y sinopsis llegan en inglés.
 
-Los animes provienen de la API de Kitsu (https://kitsu.io/api/edge/anime),una API REST pública y gratuita sin autenticación. Todo el manejo de la APIvive en un solo archivo: src/services/api.js. Las páginas llamanobtenerAnimes() y obtenerAnimePorId(id).
+## JavaScript en el navegador
+- Búsqueda sin distinguir tildes ni mayúsculas, combinada con filtros.
+- Paginación de 6 en 6 y conteo de resultados.
+- Favoritos con `localStorage`.
+- Validación del formulario (no envía datos a un servidor).
 
-Red de seguridad: si la API falla durante el build (timeout, red caída,rate limit), hay AbortSignal.timeout(8000), chequeo de respuesta.ok ytry/catch que cae a los datos de prueba (src/data/datos-de-prueba.js).El sitio nunca se rompe.
-Búsqueda y filtros (JavaScript del lado del cliente)
-
-Buscar: mientras se escribe, filtra por título, formato y estado. Nodistingue mayúsculas ni tildes (normaliza con NFD y quita diacríticos).
-Filtros: por formato (TV, movie, OVA) y por estado (Finalizado, Enemisión). Las opciones se calculan con new Set() desde los datos reales.
-Conteo: cambia con cada búsqueda, con singular/plural correcto("1 anime disponible" / "5 animes disponibles").
-Estado vacío: si no hay resultados, aparece un mensaje con botón paralimpiar todo.
-Paginación: 6 animes por página, con números y botones Anterior/Siguiente.Al filtrar vuelve a la página 1. Si hay una sola página, se esconde
-
-Favoritos (localStorage)
-
-Cada tarjeta tiene un corazón que guarda el ID del anime en localStorage(clave animeindex:favoritos).
-La selección sobrevive a una recarga del navegador.
-La página de Favoritos muestra solo los guardados, con conteo y estado vacío.
-Quitar un favorito en la página de favoritos lo esconde sin recargar(usando un CustomEvent).
-
-Detalle con getStaticPaths
-
-Cada anime tiene su propia página estática (/detalle/1, /detalle/2, etc.).getStaticPaths genera una página por anime al momento del build.
-🎨 Diseño
-
-Tema oscuro con acento rojo
-Responsive: una columna en móvil, dos columnas en escritorio (cambio a900 px). Probado a 320 px sin desplazamiento horizontal.
-Accesibilidad: foco visible con teclado, aria-pressed en filtros yfavoritos, aria-current en paginación, role="status" en conteos,enlace para saltar al contenido.
-
-📦 Estructura
-text
-```text
-AnimeIndex/
-├── public/
-│   ├── favicon.svg
-│   ├── .nojekyll
-│   └── img/portada.svg
-├── src/
-│   ├── components/
-│   │   ├── layout/       Header.astro, Footer.astro
-│   │   ├── ui/           Boton.astro, Etiqueta.astro, Estado.astro, Esqueleto.astro
-│   │   └── catalogo/     Card.astro, CardGrid.astro, Filtros.astro,
-│   │                      BarraDeBusqueda.astro, Paginacion.astro
-│   ├── layouts/          layout.astro
-│   ├── pages/
-│   │   ├── index.astro
-│   │   ├── catalogo.astro
-│   │   ├── detalle/[id].astro
-│   │   ├── favoritos.astro
-│   │   ├── contacto.astro
-│   │   └── acerca-de.astro
-│   ├── services/         api.js
-│   ├── scripts/          favoritos.js (localStorage)
-│   ├── data/             datos-de-prueba.js
-│   └── styles/           variables.css, global.css
-├── astro.config.mjs
-└── package.json
+## Ejecutar localmente
+Requiere Node 22.22 o superior.
+```bash
+git clone https://github.com/Frontend-programacion-IV-UNIAJC/frontend-programacion-iv-crear-repo-group-6.git
+cd frontend-programacion-iv-crear-repo-group-6
+npm install
+npm run dev
 ```
 
-🔌 API
+## Publicar
+`npm run deploy` compila y sube `dist/` a la rama `gh-pages`. `astro.config.mjs` define `base` con el nombre del repositorio y `public/.nojekyll` permite que GitHub Pages sirva la carpeta `_astro`.
 
-Fuente: Kitsu API — https://kitsu.io/api/edge/anime
-Rate limit: ~100 requests por minuto
-Idioma: los títulos y sinopsis vienen en inglés. Solo se traducen los
-estados ("finished" → "Finalizado") y la puntuación (escala 0-100 → 0-10).
-Los títulos no se traducen porque requeriría un servicio externo.
-Campos: ver tabla detallada más abajo.
+## Estructura
+```text
+docs/                documentación y evidencias
+public/              .nojekyll, favicon, img
+src/components/      catalogo, layout, ui
+src/data/            datos de prueba
+src/layouts/         Layout.astro
+src/pages/           rutas del sitio
+src/scripts/         favoritos.js
+src/services/        api.js, tipos.ts
+src/styles/          variables.css, global.css
+```
 
-Campos de la tarjeta y de la API
-Campo de la tarjeta
-	
-Campo de la API (Kitsu)
-	
-Cómo se obtiene
-id	item.id	Directo (convertido a texto para las rutas)
-titulo	attributes.canonicalTitle	Directo (en inglés)
-formato	attributes.subtype	Directo ("TV", "movie", "OVA")
-estado	attributes.status	Traducido ("finished" → "Finalizado", etc.)
-episodios	attributes.episodeCount	Directo
-puntuacion	attributes.averageRating	Traducido (string 0-100 → número 0-10)
-genero	—	No disponible en la lista base (se omite)
-sinopsis	attributes.synopsis	Directo (en inglés)
-imagen	attributes.posterImage.large	Directo (URL HTTPS)
+## Accesibilidad
+`lang="es"`, enlace para saltar al contenido, foco visible, etiquetas en los campos, errores con `aria-describedby` y `aria-invalid`, `aria-pressed` en filtros y favoritos, y conteos con `role="status"`.
 
-📌 Alcance (versión 1)
+## Rendimiento (Lighthouse móvil)
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+|---|---|---|---|---|
+| `/` | | | | |
+| `/catalogo` | | | | |
+| `/catalogo/[id]` | | | | |
+| `/favoritos` | | | | |
+| `/contacto` | | | | |
+| `/acerca-de` | | | | |
+| `/404` | | | | |
 
-Incluye: portada con destacados, listado con buscador + filtros + paginación,
-página de detalle por anime, favoritos con localStorage, contacto con validación,
-acerca de, diseño responsive con tema oscuro.
+## Decisiones de diseño
+- Tema oscuro con acento rojo para que destaquen los pósteres.
+- Títulos con serif y texto con fuente del sistema, sin descargar fuentes.
+- Tarjetas en cuadrícula adaptable y detalle en dos columnas en escritorio.
+- Colores y espaciados centralizados en `variables.css`.
 
-No incluye: login de usuarios, reproducción de video, lista de episodios,
-carrito de compras (no aplica — es un catálogo, no un e-commerce)
+## Créditos
+Datos e imágenes de [Kitsu](https://kitsu.io). Hecho con [Astro](https://astro.build). Programación IV Frontend, UNIAJC, 2026.

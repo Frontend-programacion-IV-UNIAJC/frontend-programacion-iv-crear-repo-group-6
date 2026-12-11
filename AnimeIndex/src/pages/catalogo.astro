@@ -42,6 +42,7 @@ const estados = [...new Set(animes.map((a) => a.estado).filter(Boolean))];
 
 // Elementos por página (igual que el mockup: grid de varias columnas)
 const POR_PAGINA = 6;
+const totalPaginas = Math.max(1, Math.ceil(animes.length / POR_PAGINA));
 ---
 
 <Layout
@@ -83,7 +84,7 @@ const POR_PAGINA = 6;
             <Boton id="limpiar" variante="secundario">Ver todos los animes</Boton>
           </Estado>
         </div>
-        <Paginacion actual={1} total={3} />
+        <Paginacion actual={1} total={totalPaginas} />
       </div>
     </div>
   </div>

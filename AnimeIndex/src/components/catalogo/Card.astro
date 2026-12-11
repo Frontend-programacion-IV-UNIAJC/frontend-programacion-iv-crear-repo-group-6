@@ -4,8 +4,10 @@
 import Etiqueta from "../ui/Etiqueta.astro";
 
 // prioridad: las primeras tarjetas se ven al abrir, así que no esperan (loading="eager").
+import type { Anime } from "../../services/tipos";
+
 interface Props {
-  anime: any;
+  anime: Anime;
   prioridad?: boolean;
 }
 const { anime, prioridad = false } = Astro.props;
@@ -53,11 +55,11 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
   </div>
 
   <div class="tarjeta_cuerpo">
-    <h2 class="tarjeta_titulo">
+    <h3 class="tarjeta_titulo">
       <a class="tarjeta_enlace" href={`${base}catalogo/${id}`}>
         {titulo}
       </a>
-    </h2>
+    </h3>
     <p class="tarjeta_meta">{estado}</p>
     <div class="tarjeta_etiquetas">
       {formato && <Etiqueta tono="marca">{formato}</Etiqueta>}
@@ -126,7 +128,7 @@ const srcImagen = imagen?.startsWith("http") ? imagen : `${base}${imagen ?? ""}`
     padding: 0.3rem 0.6rem;
     border-radius: var(--radio-pildora);
     background: rgba(36, 27, 22, 0.78);
-    color: #ffffff;
+    color: var(--color-sobre-marca);
     font-size: var(--texto-xs);
     font-weight: 700;
   }

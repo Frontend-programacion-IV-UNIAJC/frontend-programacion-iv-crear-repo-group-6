@@ -4,29 +4,9 @@ import CardGrid from "../components/catalogo/CardGrid.astro";
 import Estado from "../components/ui/Estado.astro";
 import Boton from "../components/ui/Boton.astro";
 import { obtenerAnimes } from "../services/api.js";
-import { animesPrueba } from "../data/datos-de-prueba.js";
 
-type Anime = {
-  id: string | number;
-  titulo: string;
-  formato: string;
-  estado: string;
-  episodios: number;
-  puntuacion: number | null;
-  genero: string;
-  sinopsis: string;
-  imagen: string;
-};
-
-// En el build no sabemos qué guardó cada visitante: eso vive en SU navegador.
-// Por eso se dibujan todos los animes escondidos (mostrar={0}) y el JS muestra los suyos.
-let animes: Anime[] = [];
-try {
-  const datosApi = await obtenerAnimes();
-  animes = (datosApi.animes ?? []) as Anime[];
-} catch {
-  animes = animesPrueba as Anime[];
-}
+// El build no conoce los favoritos: se dibujan ocultos y el JS muestra los guardados.
+const { animes } = await obtenerAnimes();
 
 const base = import.meta.env.BASE_URL;
 ---

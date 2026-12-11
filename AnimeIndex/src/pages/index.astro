@@ -3,36 +3,9 @@ import Layout from "../layouts/layout.astro";
 import Boton from "../components/ui/Boton.astro";
 import CardGrid from "../components/catalogo/CardGrid.astro";
 import { obtenerAnimes } from "../services/api.js";
-import { animesPrueba } from "../data/datos-de-prueba.js";
-
-// Tipo del anime (igual que en catalogo.astro y detalle/[id].astro)
-type Anime = {
-  id: string | number;
-  titulo: string;
-  formato: string;
-  estado: string;
-  episodios: number;
-  puntuacion: number | null;
-  genero: string;
-  sinopsis: string;
-  imagen: string;
-};
 
 const base = import.meta.env.BASE_URL;
-
-// ---- 3 destacados con datos reales (slice(0, 3)) ----
-// Si Kitsu falla, caemos a los datos de prueba para que la portada igual muestre tarjetas.
-let destacados: Anime[] = [];
-try {
-  const datosApi = await obtenerAnimes();
-  destacados = (datosApi.animes ?? []).slice(0, 3) as Anime[];
-} catch (error) {
-  console.warn(
-    "[Kitsu] Portada: API falló, usando datos de prueba para destacados.",
-    error instanceof Error ? error.message : String(error)
-  );
-  destacados = (animesPrueba as Anime[]).slice(0, 3);
-}
+const destacados = (await obtenerAnimes()).animes.slice(0, 3);
 ---
 
 <Layout
@@ -226,7 +199,7 @@ try {
     height: 36px;
     border-radius: var(--radio-pildora);
     background: var(--color-marca-suave);
-    color: var(--color-marca-oscuro);
+    color: var(--color-marca-texto);
     font-family: var(--fuente);
     font-weight: 600;
     margin-bottom: var(--esp-3);

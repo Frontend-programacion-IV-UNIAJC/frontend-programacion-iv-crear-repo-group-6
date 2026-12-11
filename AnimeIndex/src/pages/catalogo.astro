@@ -7,34 +7,8 @@ import Paginacion from "../components/catalogo/paginacion.astro";
 import Estado from "../components/ui/Estado.astro";
 import Boton from "../components/ui/Boton.astro";
 import { obtenerAnimes } from "../services/api.js";
-import { animesPrueba } from "../data/datos-de-prueba.js";
 
-type Anime = {
-  id: string | number;
-  titulo: string;
-  formato: string;
-  estado: string;
-  episodios: number;
-  puntuacion: number | null;
-  genero: string;
-  sinopsis: string;
-  imagen: string;
-};
-
-// ---- Consulta a Kitsu con fallback a datos de prueba ----
-let animes: Anime[] = [];
-let usandoFallback = false;
-let mensajeError = "";
-
-try {
-  const datosApi = await obtenerAnimes();
-  animes = (datosApi.animes ?? []) as Anime[];
-} catch (error) {
-  usandoFallback = true;
-  mensajeError = error instanceof Error ? error.message : String(error);
-  console.warn("[Kitsu] No se pudo consultar la API. Usando datos de prueba.", mensajeError);
-  animes = animesPrueba as Anime[];
-}
+const { animes, usandoRespaldo } = await obtenerAnimes();
 
 // ---- Filtros calculados desde los datos reales (new Set) ----
 const formatos = [...new Set(animes.map((a) => a.formato).filter(Boolean))];
@@ -58,9 +32,9 @@ const totalPaginas = Math.max(1, Math.ceil(animes.length / POR_PAGINA));
       Busca por título o filtra por formato y estado para encontrar qué anime ver hoy.
     </p>
 
-    {usandoFallback && (
+    {usandoRespaldo && (
       <p class="aviso" role="status">
-        Mostrando datos de prueba. La API de Kitsu no respondió ({mensajeError}). Esperá unos segundos y recargá.
+        Mostrando datos de prueba. La API de Kitsu no respondió.
       </p>
     )}
 
@@ -79,7 +53,7 @@ const totalPaginas = Math.max(1, Math.ceil(animes.length / POR_PAGINA));
           <Estado
             tipo="vacio"
             titulo="No encontramos animes con ese filtro"
-            mensaje="Probá con menos filtros o buscá por otro título."
+            mensaje="Prueba con menos filtros o busca otro título."
           >
             <Boton id="limpiar" variante="secundario">Ver todos los animes</Boton>
           </Estado>
@@ -230,7 +204,7 @@ const totalPaginas = Math.max(1, Math.ceil(animes.length / POR_PAGINA));
     background: var(--color-error-suave);
     border: 1px solid var(--color-marca-borde);
     border-radius: var(--radio-s);
-    color: var(--color-marca);
+    color: var(--color-marca-texto);
     font-size: var(--texto-s);
   }
 

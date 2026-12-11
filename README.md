@@ -89,17 +89,17 @@ Navegación con teclado y títulos en orden. Incluye `lang="es"`, enlace para sa
 ## Rendimiento (Lighthouse móvil)
 | Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 |---|---|---|---|---|
-| `/` | 100 | 100 | 100 | 100 |
-| `/catalogo` | — | — | — | — |
-| `/catalogo/[id]` | — | — | — | — |
-| `/favoritos` | — | — | — | — |
-| `/contacto` | — | — | — | — |
-| `/acerca-de` | — | — | — | — |
-| `/404` | — | — | — | — |
+| `/` | 93 | 100 | 100 | 100 |
+| `/catalogo` | 97 | 100 | 100 | 100 |
+| `/catalogo/[id]` | 99 | 100 | 100 | 100 |
+| `/favoritos` | 100 | 100 | 100 | 100 |
+| `/contacto` | 100 | 100 | 100 | 100 |
+| `/acerca-de` | 100 | 100 | 100 | 100 |
 
 ## Documentación y evidencias
-- [Índice de la documentación](docs/README.md)
-- [Capturas y resultados de Lighthouse](docs/evidencias/README.md)
+- [Documentación](docs/)
+- [Capturas](docs/04-Evidencias/capturas/)
+- [Informes de Lighthouse](docs/04-Evidencias/lighthouse/)
 
 ## Decisiones de diseño
 - Tema oscuro con acento rojo para que destaquen los pósteres.

@@ -6,12 +6,12 @@ Muchos sitios de anime saturan la pantalla antes de mostrar lo esencial. AnimeIn
 https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear-repo-group-6/
 
 ## Captura
-![Inicio de AnimeIndex](docs/evidencias/capturas/inicio-escritorio.png)
+![Inicio de AnimeIndex](docs/04-Evidencias/capturas/PC/inicio.png)
 
 ## Integrantes
 | Nombre | GitHub | Aporte |
 |---|---|---|
-| Willian Castillo | [@WillianC17](https://github.com/WillianC17) | Estructura Astro, API, catálogo, JavaScript y publicación |
+| Willian Estiven Castillo Perdomo | [@WillianC17](https://github.com/WillianC17) | Estructura en Astro, API, catálogo, JavaScript, accesibilidad, evidencias y publicación |
 | hmelo-max | [@hmelo-max](https://github.com/hmelo-max) | Briefing, boceto y mockup |
 
 ## Pantallas
@@ -32,8 +32,16 @@ https://frontend-programacion-iv-uniajc.github.io/frontend-programacion-iv-crear
 ## JavaScript en el navegador
 - Búsqueda sin distinguir tildes ni mayúsculas, combinada con filtros.
 - Paginación de 6 en 6 y conteo de resultados.
-- Favoritos con `localStorage`.
+- Favoritos guardados con `localStorage`, que se mantienen al recargar.
 - Validación del formulario (no envía datos a un servidor).
+
+## Estados
+| Estado | Dónde se ve |
+|---|---|
+| Cargando | Esqueleto de carga en `/estados` |
+| Sin resultados | Catálogo, cuando la búsqueda o los filtros no encuentran nada |
+| Vacío | Favoritos sin animes guardados |
+| Error | Ejemplo en `/estados` y aviso en el catálogo si la API falla |
 
 ## Ejecutar localmente
 Requiere Node 22.22 o superior.
@@ -43,9 +51,21 @@ cd frontend-programacion-iv-crear-repo-group-6
 npm install
 npm run dev
 ```
+Para comprobar el proyecto:
+```bash
+npm run build
+npx astro check
+```
 
 ## Publicar
 `npm run deploy` compila y sube `dist/` a la rama `gh-pages`. `astro.config.mjs` define `base` con el nombre del repositorio y `public/.nojekyll` permite que GitHub Pages sirva la carpeta `_astro`.
+
+En GitHub: Settings → Pages → Deploy from a branch → `gh-pages` / (root).
+
+Si en Windows (PowerShell) aparece "Filename too long":
+```powershell
+$env:CACHE_DIR = "$env:TEMP\ghp"; npm run deploy
+```
 
 ## Estructura
 ```text
@@ -60,19 +80,26 @@ src/services/        api.js, tipos.ts
 src/styles/          variables.css, global.css
 ```
 
+## Diseño responsive
+La interfaz se adapta desde 320 px de ancho hasta escritorio.
+
 ## Accesibilidad
-`lang="es"`, enlace para saltar al contenido, foco visible, etiquetas en los campos, errores con `aria-describedby` y `aria-invalid`, `aria-pressed` en filtros y favoritos, y conteos con `role="status"`.
+Navegación con teclado y títulos en orden. Incluye `lang="es"`, enlace para saltar al contenido, foco visible, etiquetas en los campos, errores con `aria-describedby` y `aria-invalid`, `aria-pressed` en filtros y favoritos, y conteos con `role="status"`.
 
 ## Rendimiento (Lighthouse móvil)
 | Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
 |---|---|---|---|---|
-| `/` | | | | |
-| `/catalogo` | | | | |
-| `/catalogo/[id]` | | | | |
-| `/favoritos` | | | | |
-| `/contacto` | | | | |
-| `/acerca-de` | | | | |
-| `/404` | | | | |
+| `/` | 100 | 100 | 100 | 100 |
+| `/catalogo` | — | — | — | — |
+| `/catalogo/[id]` | — | — | — | — |
+| `/favoritos` | — | — | — | — |
+| `/contacto` | — | — | — | — |
+| `/acerca-de` | — | — | — | — |
+| `/404` | — | — | — | — |
+
+## Documentación y evidencias
+- [Índice de la documentación](docs/README.md)
+- [Capturas y resultados de Lighthouse](docs/evidencias/README.md)
 
 ## Decisiones de diseño
 - Tema oscuro con acento rojo para que destaquen los pósteres.
